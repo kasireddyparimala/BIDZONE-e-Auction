@@ -1,0 +1,252 @@
+<div class="signup-container responsive-padding">
+  <div class="signup-card">
+    <!-- Header -->
+    <div class="signup-header">
+      <h1>Create Account</h1>
+      <p>Join our auction platform today</p>
+    </div>
+
+    <!-- Progress Indicator -->
+    <div class="progress-indicator">
+      <div class="step" [class.active]="currentStep >= 1" [class.completed]="currentStep > 1">
+        <span class="step-number">1</span>
+        <span class="step-label">Account Details</span>
+      </div>
+      <div class="step-line" [class.completed]="currentStep > 1"></div>
+      <div class="step" [class.active]="currentStep >= 2">
+        <span class="step-number">2</span>
+        <span class="step-label">Personal Info</span>
+      </div>
+    </div>
+
+    <!-- Success Message -->
+    <div *ngIf="successMessage" class="success-message">
+      <i class="success-icon">✅</i>
+      {{ successMessage }}
+      <button type="button" class="close-success" (click)="clearSuccess()">×</button>
+    </div>
+
+    <!-- Error Message -->
+    <div *ngIf="errorMessage" class="error-message">
+      <i class="error-icon">⚠️</i>
+      {{ errorMessage }}
+      <button type="button" class="close-error" (click)="clearError()">×</button>
+    </div>
+
+    <!-- Signup Form -->
+    <form (ngSubmit)="onSubmit()" #signupForm="ngForm" class="signup-form">
+      
+      <!-- Step 1: Account Details -->
+      <div *ngIf="currentStep === 1" class="form-step">
+        <h3>Step 1: Account Details</h3>
+        
+        <!-- Username -->
+        <div class="form-group">
+          <label for="username">Username *</label>
+          <div class="input-wrapper">
+            <input
+              type="text"
+              id="username"
+              name="username"
+              [(ngModel)]="signupData.username"
+              (input)="clearError()"
+              required
+              class="form-control"
+              [class.error]="hasError('username')"
+              placeholder="Choose a username"
+              autocomplete="username">
+            <i class="input-icon">👤</i>
+          </div>
+          <div *ngIf="hasError('username')" class="field-error">
+            {{ getError('username') }}
+          </div>
+        </div>
+
+        <!-- Email -->
+        <div class="form-group">
+          <label for="email">Email Address *</label>
+          <div class="input-wrapper">
+            <input
+              type="email"
+              id="email"
+              name="email"
+              [(ngModel)]="signupData.email"
+              (input)="clearError()"
+              required
+              class="form-control"
+              [class.error]="hasError('email')"
+              placeholder="Enter your email"
+              autocomplete="email">
+            <i class="input-icon">📧</i>
+          </div>
+          <div *ngIf="hasError('email')" class="field-error">
+            {{ getError('email') }}
+          </div>
+        </div>
+
+        <!-- Password -->
+        <div class="form-group">
+          <label for="password">Password *</label>
+          <div class="input-wrapper">
+            <input
+              [type]="showPassword ? 'text' : 'password'"
+              id="password"
+              name="password"
+              [(ngModel)]="signupData.password"
+              (input)="clearError()"
+              required
+              minlength="6"
+              class="form-control"
+              [class.error]="hasError('password')"
+              placeholder="Create a password"
+              autocomplete="new-password">
+            <button
+              type="button"
+              class="password-toggle"
+              (click)="togglePasswordVisibility('password')">
+              {{ showPassword ? '🙈' : '👁️' }}
+            </button>
+          </div>
+          <div *ngIf="hasError('password')" class="field-error">
+            {{ getError('password') }}
+          </div>
+          <small class="password-hint">Password must be at least 6 characters</small>
+        </div>
+
+        <!-- Confirm Password -->
+        <div class="form-group">
+          <label for="confirmPassword">Confirm Password *</label>
+          <div class="input-wrapper">
+            <input
+              [type]="showConfirmPassword ? 'text' : 'password'"
+              id="confirmPassword"
+              name="confirmPassword"
+              [(ngModel)]="signupData.confirmPassword"
+              (input)="clearError()"
+              required
+              class="form-control"
+              [class.error]="hasError('confirmPassword')"
+              placeholder="Confirm your password"
+              autocomplete="new-password">
+            <button
+              type="button"
+              class="password-toggle"
+              (click)="togglePasswordVisibility('confirmPassword')">
+              {{ showConfirmPassword ? '🙈' : '👁️' }}
+            </button>
+          </div>
+          <div *ngIf="hasError('confirmPassword')" class="field-error">
+            {{ getError('confirmPassword') }}
+          </div>
+        </div>
+
+        <button type="button" class="btn btn-primary btn-next" (click)="nextStep()">
+          Next Step →
+        </button>
+      </div>
+
+      <!-- Step 2: Personal Information -->
+      <div *ngIf="currentStep === 2" class="form-step">
+        <h3>Step 2: Personal Information</h3>
+        
+        <div class="form-row">
+          <!-- First Name -->
+          <div class="form-group">
+            <label for="firstName">First Name *</label>
+            <input
+              type="text"
+              id="firstName"
+              name="firstName"
+              [(ngModel)]="signupData.firstName"
+              (input)="clearError()"
+              required
+              class="form-control"
+              [class.error]="hasError('firstName')"
+              placeholder="Your first name">
+            <div *ngIf="hasError('firstName')" class="field-error">
+              {{ getError('firstName') }}
+            </div>
+          </div>
+
+          <!-- Last Name -->
+          <div class="form-group">
+            <label for="lastName">Last Name *</label>
+            <input
+              type="text"
+              id="lastName"
+              name="lastName"
+              [(ngModel)]="signupData.lastName"
+              (input)="clearError()"
+              required
+              class="form-control"
+              [class.error]="hasError('lastName')"
+              placeholder="Your last name">
+            <div *ngIf="hasError('lastName')" class="field-error">
+              {{ getError('lastName') }}
+            </div>
+          </div>
+        </div>
+
+        <!-- Phone -->
+        <div class="form-group">
+          <label for="phone">Phone Number (Optional)</label>
+          <div class="input-wrapper">
+            <input
+              type="tel"
+              id="phone"
+              name="phone"
+              [(ngModel)]="signupData.phone"
+              (input)="clearError()"
+              class="form-control"
+              [class.error]="hasError('phone')"
+              placeholder="+1 (555) 123-4567">
+            <i class="input-icon">📱</i>
+          </div>
+          <div *ngIf="hasError('phone')" class="field-error">
+            {{ getError('phone') }}
+          </div>
+        </div>
+
+        <!-- Date of Birth -->
+        <div class="form-group">
+          <label for="dateOfBirth">Date of Birth (Optional)</label>
+          <input
+            type="date"
+            id="dateOfBirth"
+            name="dateOfBirth"
+            [(ngModel)]="signupData.dateOfBirth"
+            class="form-control">
+        </div>
+
+        <!-- Form Actions -->
+        <div class="form-actions">
+          <button type="button" class="btn btn-secondary" (click)="previousStep()">
+            ← Back
+          </button>
+          <button
+            type="submit"
+            [disabled]="isLoading"
+            class="btn btn-primary btn-signup">
+            <span *ngIf="isLoading" class="loading-spinner">⏳</span>
+            <span *ngIf="!isLoading">Create Account</span>
+            <span *ngIf="isLoading">Creating Account...</span>
+          </button>
+        </div>
+      </div>
+    </form>
+
+    <!-- Login Link -->
+    <div class="login-link" *ngIf="!successMessage">
+      <p>Already have an account?
+        <button type="button" class="link-button" (click)="navigateToLogin()">
+          Sign In
+        </button>
+      </p>
+    </div>
+
+    <!-- Footer -->
+    <div class="signup-footer">
+      <small>&copy; 2024 Auction Platform. All rights reserved.</small>
+    </div>
+  </div>
+</div>

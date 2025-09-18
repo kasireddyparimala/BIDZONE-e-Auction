@@ -1,0 +1,162 @@
+<!-- User Dashboard -->
+<div class="user-dashboard">
+  <!-- User Navigation Bar -->
+  <nav class="user-nav">
+    <div class="nav-container">
+      <div class="nav-brand">
+        <h2>🏠 User Dashboard</h2>
+      </div>
+      <div class="nav-links">
+        <a (click)="navigateToAuctions()" class="nav-link">🔍 Browse Auctions</a>
+        <a (click)="navigateToMyBids()" class="nav-link">💰 My Bids</a>
+        <a (click)="navigateToWatchlist()" class="nav-link">⭐ Watchlist</a>
+        <a (click)="navigateToProfile()" class="nav-link">👤 Profile</a>
+        <a (click)="navigateToOrders()" class="nav-link">📦 Orders</a>
+        <a (click)="navigateToNotifications()" class="nav-link">🔔 Notifications</a>
+        <a (click)="navigateToSettings()" class="nav-link">⚙️ Settings</a>
+        <a (click)="logout()" class="nav-link logout">🚪 Logout</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <div class="content responsive-padding">
+    <!-- Welcome Section -->
+    <div class="welcome-section">
+      <div class="welcome-content">
+        <h1>Welcome back! 👋</h1>
+        <p>Here's what's happening with your auctions and bids today.</p>
+      </div>
+    </div>
+
+    <!-- Stats Section -->
+    <div class="stats-section">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon">💰</div>
+          <div class="stat-content">
+            <h3>Total Bids</h3>
+            <p class="stat-number">{{ userStats.totalBids }}</p>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">🎯</div>
+          <div class="stat-content">
+            <h3>Active Bids</h3>
+            <p class="stat-number">{{ userStats.activeBids }}</p>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">🏆</div>
+          <div class="stat-content">
+            <h3>Won Auctions</h3>
+            <p class="stat-number">{{ userStats.wonAuctions }}</p>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">⭐</div>
+          <div class="stat-content">
+            <h3>Watchlist Items</h3>
+            <p class="stat-number">{{ userStats.watchlistItems }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="quick-actions">
+      <div class="card">
+        <div class="card-header">
+          <h3>🚀 Quick Actions</h3>
+        </div>
+        <div class="card-body">
+          <div class="action-buttons">
+            <button class="btn btn-primary" (click)="navigateToAuctions()">
+              🔍 Browse Auctions
+            </button>
+            <button class="btn btn-success" (click)="navigateToMyBids()">
+              💰 View My Bids
+            </button>
+            <button class="btn btn-warning" (click)="navigateToWatchlist()">
+              ⭐ My Watchlist
+            </button>
+            <button class="btn btn-info" (click)="navigateToProfile()">
+              👤 Edit Profile
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Content Grid -->
+    <div class="main-grid">
+      <!-- Recent Activity -->
+      <div class="activity-section">
+        <div class="card">
+          <div class="card-header">
+            <h3>📈 Recent Activity</h3>
+          </div>
+          <div class="card-body">
+            <div class="activity-list">
+              <div class="activity-item" *ngFor="let activity of recentActivity" 
+                   [class]="getActivityColor(activity.type)">
+                <div class="activity-icon">
+                  {{ getActivityIcon(activity.type) }}
+                </div>
+                <div class="activity-content">
+                  <p class="activity-message">{{ activity.message }}</p>
+                  <span class="activity-time">{{ activity.time }}</span>
+                </div>
+                <div class="activity-status">
+                  <span class="status-badge" [class]="activity.status">
+                    {{ activity.status }}
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Featured Auctions -->
+      <div class="auctions-section">
+        <div class="card">
+          <div class="card-header">
+            <h3>🔥 Featured Auctions</h3>
+          </div>
+          <div class="card-body">
+            <div class="auctions-grid">
+              <div class="auction-card" *ngFor="let auction of featuredAuctions">
+                <div class="auction-image">
+                  <img [src]="auction.image" [alt]="auction.title">
+                  <div class="auction-category">{{ auction.category }}</div>
+                </div>
+                <div class="auction-content">
+                  <h4 class="auction-title">{{ auction.title }}</h4>
+                  <div class="auction-details">
+                    <div class="current-bid">
+                      <span class="label">Current Bid:</span>
+                      <span class="value">${{ auction.currentBid }}</span>
+                    </div>
+                    <div class="time-left">
+                      <span class="label">Time Left:</span>
+                      <span class="value">{{ auction.timeLeft }}</span>
+                    </div>
+                  </div>
+                  <div class="auction-actions">
+                    <button class="btn btn-primary btn-sm" (click)="placeBid(auction.id)">
+                      💰 Place Bid
+                    </button>
+                    <button class="btn btn-secondary btn-sm" (click)="addToWatchlist(auction.id)">
+                      ⭐ Watch
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

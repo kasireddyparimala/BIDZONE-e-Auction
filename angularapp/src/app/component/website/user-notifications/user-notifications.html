@@ -1,0 +1,170 @@
+<!-- User Notifications Page -->
+<div class="user-notifications">
+  <!-- User Navigation Bar -->
+  <nav class="user-nav">
+    <div class="nav-container">
+      <div class="nav-brand">
+        <h2>🔔 Notifications</h2>
+      </div>
+      <div class="nav-links">
+        <a (click)="navigateToDashboard()" class="nav-link">🏠 Dashboard</a>
+        <a (click)="navigateToAuctions()" class="nav-link">🔍 Browse Auctions</a>
+        <a (click)="navigateToMyBids()" class="nav-link">💰 My Bids</a>
+        <a (click)="navigateToWatchlist()" class="nav-link">⭐ Watchlist</a>
+        <a (click)="navigateToProfile()" class="nav-link">👤 Profile</a>
+        <a (click)="navigateToOrders()" class="nav-link">📦 Orders</a>
+        <a (click)="navigateToSettings()" class="nav-link">⚙️ Settings</a>
+        <a (click)="logout()" class="nav-link logout">🚪 Logout</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <div class="content responsive-padding">
+    <!-- Statistics Section -->
+    <div class="stats-section">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon">🔔</div>
+          <div class="stat-content">
+            <h3>Total Notifications</h3>
+            <p class="stat-number">{{ getTotalNotificationsCount() }}</p>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">📬</div>
+          <div class="stat-content">
+            <h3>Unread</h3>
+            <p class="stat-number">{{ getUnreadNotificationsCount() }}</p>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">💰</div>
+          <div class="stat-content">
+            <h3>Bid Alerts</h3>
+            <p class="stat-number">{{ getBidAlertsCount() }}</p>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">⏰</div>
+          <div class="stat-content">
+            <h3>Auction Ending</h3>
+            <p class="stat-number">{{ getAuctionEndingCount() }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Search and Filter Section -->
+    <div class="search-filter-section">
+      <div class="card">
+        <div class="card-header">
+          <h3>🔍 Search & Filter Notifications</h3>
+        </div>
+        <div class="card-body">
+          <div class="search-filters">
+            <div class="form-group">
+              <label for="search">Search Notifications</label>
+              <input 
+                type="text" 
+                id="search"
+                class="form-control" 
+                placeholder="Search by title or message..."
+                [(ngModel)]="searchTerm"
+                (ngModelChange)="onSearchChange()">
+            </div>
+            
+            <div class="form-row">
+              <div class="form-group">
+                <label for="type">Type</label>
+                <select 
+                  id="type"
+                  class="form-control" 
+                  [(ngModel)]="selectedType"
+                  (ngModelChange)="onTypeChange()">
+                  <option value="">All Types</option>
+                  <option value="BID_ALERT">Bid Alerts</option>
+                  <option value="AUCTION_ENDING">Auction Ending</option>
+                  <option value="AUCTION_WON">Auction Won</option>
+                  <option value="PAYMENT_REMINDER">Payment Reminder</option>
+                  <option value="ORDER_UPDATE">Order Update</option>
+                </select>
+              </div>
+              
+              <div class="form-group">
+                <label for="sort">Sort By</label>
+                <select 
+                  id="sort"
+                  class="form-control" 
+                  [(ngModel)]="sortBy"
+                  (ngModelChange)="onSortChange()">
+                  <option value="createdAt">Most Recent</option>
+                  <option value="type">Type</option>
+                  <option value="isRead">Read Status</option>
+                </select>
+              </div>
+            </div>
+            
+            <div class="form-group">
+              <label class="checkbox-label">
+                <input type="checkbox" [(ngModel)]="showRead" (ngModelChange)="onReadStatusChange()">
+                Show read notifications
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Notifications List -->
+    <div class="notifications-section">
+      <div class="section-header">
+        <div class="header-content">
+          <h3>📋 Notifications ({{ filteredNotifications.length }})</h3>
+          <button class="btn btn-primary" (click)="markAllAsRead()" *ngIf="getUnreadNotificationsCount() > 0">
+            ✅ Mark All as Read
+          </button>
+        </div>
+      </div>
+      
+      <div class="notifications-list" *ngIf="filteredNotifications.length > 0; else noNotifications">
+        <div class="notification-card" *ngFor="let notification of filteredNotifications" [class]="getTypeColor(notification.type)" [class.unread]="!notification.isRead">
+          <div class="notification-header">
+            <div class="notification-type">
+              <span class="type-icon">{{ getTypeIcon(notification.type) }}</span>
+              <span class="type-text">{{ getTypeText(notification.type) }}</span>
+            </div>
+            <div class="notification-time">
+              <span class="time-value">{{ getTimeAgo(notification.createdAt) }}</span>
+            </div>
+          </div>
+          
+          <div class="notification-content">
+            <h4 class="notification-title">{{ notification.title }}</h4>
+            <p class="notification-message">{{ notification.message }}</p>
+            
+            <div class="notification-actions">
+              <button class="btn btn-sm" *ngIf="!notification.isRead" (click)="markAsRead(notification)">
+                ✅ Mark as Read
+              </button>
+              <button class="btn btn-sm" *ngIf="notification.isRead" (click)="markAsUnread(notification)">
+                📬 Mark as Unread
+              </button>
+              <button class="btn btn-sm btn-danger" (click)="deleteNotification(notification)">
+                🗑️ Delete
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <ng-template #noNotifications>
+        <div class="no-notifications">
+          <div class="no-notifications-icon">🔔</div>
+          <h3>No notifications found</h3>
+          <p>You don't have any notifications yet, or no notifications match your search criteria.</p>
+        </div>
+      </ng-template>
+    </div>
+  </div>
+</div>

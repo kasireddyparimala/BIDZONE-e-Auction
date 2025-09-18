@@ -1,0 +1,176 @@
+<!-- User Bids Page -->
+<div class="user-bids">
+  <!-- User Navigation Bar -->
+  <nav class="user-nav">
+    <div class="nav-container">
+      <div class="nav-brand">
+        <h2>💰 My Bids</h2>
+      </div>
+      <div class="nav-links">
+        <a (click)="navigateToDashboard()" class="nav-link">🏠 Dashboard</a>
+        <a (click)="navigateToAuctions()" class="nav-link">🔍 Browse Auctions</a>
+        <a (click)="navigateToWatchlist()" class="nav-link">⭐ Watchlist</a>
+        <a (click)="navigateToProfile()" class="nav-link">👤 Profile</a>
+        <a (click)="navigateToOrders()" class="nav-link">📦 Orders</a>
+        <a (click)="navigateToNotifications()" class="nav-link">🔔 Notifications</a>
+        <a (click)="navigateToSettings()" class="nav-link">⚙️ Settings</a>
+        <a (click)="logout()" class="nav-link logout">🚪 Logout</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <div class="content responsive-padding">
+    <!-- Statistics Section -->
+    <div class="stats-section">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon">💰</div>
+          <div class="stat-content">
+            <h3>Total Bids</h3>
+            <p class="stat-number">{{ getTotalBidsCount() }}</p>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">🎯</div>
+          <div class="stat-content">
+            <h3>Active Bids</h3>
+            <p class="stat-number">{{ getActiveBidsCount() }}</p>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">🏆</div>
+          <div class="stat-content">
+            <h3>Won Auctions</h3>
+            <p class="stat-number">{{ getWonBidsCount() }}</p>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">💵</div>
+          <div class="stat-content">
+            <h3>Total Bid Amount</h3>
+            <p class="stat-number">${{ getTotalBidAmount() }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Search and Filter Section -->
+    <div class="search-filter-section">
+      <div class="card">
+        <div class="card-header">
+          <h3>🔍 Search & Filter Bids</h3>
+        </div>
+        <div class="card-body">
+          <div class="search-filters">
+            <div class="form-group">
+              <label for="search">Search Bids</label>
+              <input 
+                type="text" 
+                id="search"
+                class="form-control" 
+                placeholder="Search by auction title..."
+                [(ngModel)]="searchTerm"
+                (ngModelChange)="onSearchChange()">
+            </div>
+            
+            <div class="form-row">
+              <div class="form-group">
+                <label for="status">Status</label>
+                <select 
+                  id="status"
+                  class="form-control" 
+                  [(ngModel)]="selectedStatus"
+                  (ngModelChange)="onStatusChange()">
+                  <option value="">All Status</option>
+                  <option value="ACTIVE">Active</option>
+                  <option value="OUTBID">Outbid</option>
+                  <option value="WON">Won</option>
+                  <option value="LOST">Lost</option>
+                </select>
+              </div>
+              
+              <div class="form-group">
+                <label for="sort">Sort By</label>
+                <select 
+                  id="sort"
+                  class="form-control" 
+                  [(ngModel)]="sortBy"
+                  (ngModelChange)="onSortChange()">
+                  <option value="bidTime">Most Recent</option>
+                  <option value="amount">Highest Amount</option>
+                  <option value="status">Status</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bids List -->
+    <div class="bids-section">
+      <div class="section-header">
+        <h3>📊 Bidding History ({{ filteredBids.length }})</h3>
+      </div>
+      
+      <div class="bids-list" *ngIf="filteredBids.length > 0; else noBids">
+        <div class="bid-card" *ngFor="let bid of filteredBids" [class]="getStatusColor(bid.status)">
+          <div class="bid-header">
+            <div class="bid-status">
+              <span class="status-icon">{{ getStatusIcon(bid.status) }}</span>
+              <span class="status-text">{{ getStatusText(bid.status) }}</span>
+            </div>
+            <div class="bid-time">
+              <span class="time-label">Bid Time:</span>
+              <span class="time-value">{{ getTimeAgo(bid.bidTime) }}</span>
+            </div>
+          </div>
+          
+          <div class="bid-content">
+            <div class="auction-info">
+              <h4 class="auction-title">{{ getAuctionTitle(bid.auctionId) }}</h4>
+              <div class="bid-details">
+                <div class="detail-row">
+                  <span class="label">Your Bid:</span>
+                  <span class="value bid-amount">${{ bid.amount }}</span>
+                </div>
+                <div class="detail-row">
+                  <span class="label">Max Bid:</span>
+                  <span class="value">${{ bid.maxBid }}</span>
+                </div>
+                <div class="detail-row">
+                  <span class="label">Bid Date:</span>
+                  <span class="value">{{ bid.bidTime | date:'medium' }}</span>
+                </div>
+              </div>
+            </div>
+            
+            <div class="bid-actions">
+              <button class="btn btn-primary" *ngIf="bid.status === 'ACTIVE'" (click)="increaseBid(bid)">
+                📈 Increase Bid
+              </button>
+              <button class="btn btn-success" *ngIf="bid.status === 'WON'" (click)="viewAuction(bid.auctionId)">
+                🏆 View Won Auction
+              </button>
+              <button class="btn btn-info" (click)="viewAuction(bid.auctionId)">
+                👁️ View Auction
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <ng-template #noBids>
+        <div class="no-bids">
+          <div class="no-bids-icon">💰</div>
+          <h3>No bids found</h3>
+          <p>You haven't placed any bids yet, or no bids match your search criteria.</p>
+          <button class="btn btn-primary" (click)="navigateToAuctions()">
+            🔍 Browse Auctions
+          </button>
+        </div>
+      </ng-template>
+    </div>
+  </div>
+</div>

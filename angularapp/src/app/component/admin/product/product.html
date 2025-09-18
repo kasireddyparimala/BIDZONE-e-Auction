@@ -1,0 +1,273 @@
+<div class="product-admin">
+  <!-- Navigation Bar -->
+  <nav class="admin-nav">
+    <div class="nav-brand">
+      <h3>Admin Dashboard</h3>
+    </div>
+    <div class="nav-links">
+      <a href="/admin/auction" class="nav-link">Auctions</a>
+      <a href="/admin/user" class="nav-link">Users</a>
+      <a href="/admin/category" class="nav-link">Categories</a>
+      <a href="/admin/product" class="nav-link active">Products</a>
+      <a href="/admin/bid" class="nav-link">Bids</a>
+      <a href="/admin/payment" class="nav-link">Payments</a>
+      <a href="/admin/review" class="nav-link">Reviews</a>
+      <a href="/admin/shipping" class="nav-link">Shipping</a>
+      <a href="/admin/notification" class="nav-link">Notifications</a>
+      <a href="/admin/user-profile" class="nav-link">Profiles</a>
+      <a href="/admin/watchlist" class="nav-link">Watchlist</a>
+      <a href="/login" class="nav-link logout">Logout</a>
+    </div>
+  </nav>
+
+  <div class="content">
+    <!-- Header -->
+    <div class="header">
+      <div class="header-info">
+        <h2>Product Management</h2>
+        <div class="stats">
+          <span class="stat">
+            <span class="stat-number">{{ products.length }}</span>
+            <span class="stat-label">Total Products</span>
+          </span>
+        </div>
+      </div>
+      <button class="btn btn-primary" (click)="showCreateForm = !showCreateForm">
+        {{ showCreateForm ? 'Cancel' : 'Create New Product' }}
+      </button>
+    </div>
+
+    <!-- Loading Spinner -->
+    <div *ngIf="isLoading" class="loading">
+      <p>Loading products...</p>
+    </div>
+
+    <!-- Create Product Form -->
+    <div *ngIf="showCreateForm" class="create-form">
+      <h3>Create New Product</h3>
+      <form (ngSubmit)="createProduct()" #productForm="ngForm">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="productName">Product Name *</label>
+            <input 
+              type="text" 
+              id="productName" 
+              [(ngModel)]="newProduct.productName" 
+              name="productName" 
+              required 
+              class="form-control"
+              placeholder="Enter product name">
+          </div>
+          <div class="form-group">
+            <label for="brand">Brand</label>
+            <input 
+              type="text" 
+              id="brand" 
+              [(ngModel)]="newProduct.brand" 
+              name="brand" 
+              class="form-control"
+              placeholder="Enter brand name">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="description">Description *</label>
+          <textarea 
+            id="description" 
+            [(ngModel)]="newProduct.description" 
+            name="description" 
+            required 
+            class="form-control" 
+            rows="3"
+            placeholder="Enter product description"></textarea>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="condition">Condition *</label>
+            <select 
+              id="condition" 
+              [(ngModel)]="newProduct.condition" 
+              name="condition" 
+              required 
+              class="form-control">
+              <option *ngFor="let condition of productConditions" [value]="condition">
+                {{ getConditionText(condition) }}
+              </option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="model">Model</label>
+            <input 
+              type="text" 
+              id="model" 
+              [(ngModel)]="newProduct.model" 
+              name="model" 
+              class="form-control"
+              placeholder="Enter model number">
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="weight">Weight (grams)</label>
+            <input 
+              type="number" 
+              id="weight" 
+              [(ngModel)]="newProduct.weight" 
+              name="weight" 
+              class="form-control"
+              placeholder="Enter weight in grams">
+          </div>
+          <div class="form-group">
+            <label for="dimensions">Dimensions</label>
+            <input 
+              type="text" 
+              id="dimensions" 
+              [(ngModel)]="newProduct.dimensions" 
+              name="dimensions" 
+              class="form-control"
+              placeholder="e.g., 150 x 75 x 8 mm">
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" [disabled]="!productForm.form.valid" class="btn btn-success">
+            Create Product
+          </button>
+          <button type="button" (click)="resetForm()" class="btn btn-secondary">
+            Reset
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Edit Product Form -->
+    <div *ngIf="selectedProduct" class="edit-form">
+      <h3>Edit Product</h3>
+      <form (ngSubmit)="updateProduct()" #editForm="ngForm">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="editProductName">Product Name *</label>
+            <input 
+              type="text" 
+              id="editProductName" 
+              [(ngModel)]="selectedProduct.productName" 
+              name="editProductName" 
+              required 
+              class="form-control">
+          </div>
+          <div class="form-group">
+            <label for="editBrand">Brand</label>
+            <input 
+              type="text" 
+              id="editBrand" 
+              [(ngModel)]="selectedProduct.brand" 
+              name="editBrand" 
+              class="form-control">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="editDescription">Description *</label>
+          <textarea 
+            id="editDescription" 
+            [(ngModel)]="selectedProduct.description" 
+            name="editDescription" 
+            required 
+            class="form-control" 
+            rows="3"></textarea>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="editCondition">Condition *</label>
+            <select 
+              id="editCondition" 
+              [(ngModel)]="selectedProduct.condition" 
+              name="editCondition" 
+              required 
+              class="form-control">
+              <option *ngFor="let condition of productConditions" [value]="condition">
+                {{ getConditionText(condition) }}
+              </option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="editModel">Model</label>
+            <input 
+              type="text" 
+              id="editModel" 
+              [(ngModel)]="selectedProduct.model" 
+              name="editModel" 
+              class="form-control">
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" [disabled]="!editForm.form.valid" class="btn btn-success">
+            Update Product
+          </button>
+          <button type="button" (click)="cancelEdit()" class="btn btn-secondary">
+            Cancel
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Products List -->
+    <div class="products-list" *ngIf="!isLoading">
+      <h3>All Products ({{ products.length }})</h3>
+      
+      <div *ngIf="products.length === 0" class="no-data">
+        <p>No products found. Create your first product!</p>
+      </div>
+
+      <div class="product-grid" *ngIf="products.length > 0">
+        <div *ngFor="let product of products" class="product-card">
+          <div class="product-header">
+            <h4>{{ product.productName }}</h4>
+            <span class="condition" [class]="getConditionColor(product.condition)">
+              {{ getConditionText(product.condition) }}
+            </span>
+          </div>
+          
+          <div class="product-body">
+            <p class="description">{{ product.description }}</p>
+            <div class="product-details">
+              <div class="detail" *ngIf="product.brand">
+                <span class="label">Brand:</span>
+                <span class="value">{{ product.brand }}</span>
+              </div>
+              <div class="detail" *ngIf="product.model">
+                <span class="label">Model:</span>
+                <span class="value">{{ product.model }}</span>
+              </div>
+              <div class="detail" *ngIf="product.weight">
+                <span class="label">Weight:</span>
+                <span class="value">{{ product.weight }}g</span>
+              </div>
+              <div class="detail" *ngIf="product.dimensions">
+                <span class="label">Dimensions:</span>
+                <span class="value">{{ product.dimensions }}</span>
+              </div>
+              <div class="detail">
+                <span class="label">Created:</span>
+                <span class="value">{{ product.createdAt | date:'short' }}</span>
+              </div>
+            </div>
+          </div>
+          
+          <div class="product-actions">
+            <button class="btn btn-edit" (click)="editProduct(product)">
+              Edit
+            </button>
+            <button class="btn btn-delete" (click)="deleteProduct(product.productId!)">
+              Delete
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,186 @@
+<div class="category-admin">
+  <!-- Navigation Bar -->
+  <nav class="admin-nav">
+    <div class="nav-brand">
+      <h3>Admin Dashboard</h3>
+    </div>
+    <div class="nav-links">
+      <a href="/admin/auction" class="nav-link">Auctions</a>
+      <a href="/admin/user" class="nav-link">Users</a>
+      <a href="/admin/category" class="nav-link active">Categories</a>
+      <a href="/admin/product" class="nav-link">Products</a>
+      <a href="/admin/bid" class="nav-link">Bids</a>
+      <a href="/admin/payment" class="nav-link">Payments</a>
+      <a href="/login" class="nav-link logout">Logout</a>
+    </div>
+  </nav>
+
+  <div class="content">
+    <!-- Header with Stats -->
+    <div class="header">
+      <div class="header-info">
+        <h2>Category Management</h2>
+        <div class="stats">
+          <span class="stat">
+            <span class="stat-number">{{ getActiveCount() }}</span>
+            <span class="stat-label">Active</span>
+          </span>
+          <span class="stat">
+            <span class="stat-number">{{ getInactiveCount() }}</span>
+            <span class="stat-label">Inactive</span>
+          </span>
+          <span class="stat">
+            <span class="stat-number">{{ categories.length }}</span>
+            <span class="stat-label">Total</span>
+          </span>
+        </div>
+      </div>
+      <button class="btn btn-primary" (click)="showCreateForm = !showCreateForm">
+        {{ showCreateForm ? 'Cancel' : 'Create New Category' }}
+      </button>
+    </div>
+
+    <!-- Loading Spinner -->
+    <div *ngIf="isLoading" class="loading">
+      <p>Loading categories...</p>
+    </div>
+
+    <!-- Create Category Form -->
+    <div *ngIf="showCreateForm" class="create-form">
+      <h3>Create New Category</h3>
+      <form (ngSubmit)="createCategory()" #categoryForm="ngForm">
+        <div class="form-group">
+          <label for="categoryName">Category Name *</label>
+          <input 
+            type="text" 
+            id="categoryName" 
+            [(ngModel)]="newCategory.categoryName" 
+            name="categoryName" 
+            required 
+            class="form-control"
+            placeholder="Enter category name">
+        </div>
+
+        <div class="form-group">
+          <label for="description">Description</label>
+          <textarea 
+            id="description" 
+            [(ngModel)]="newCategory.description" 
+            name="description" 
+            class="form-control" 
+            rows="3"
+            placeholder="Enter category description (optional)"></textarea>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" [disabled]="!categoryForm.form.valid" class="btn btn-success">
+            Create Category
+          </button>
+          <button type="button" (click)="resetForm()" class="btn btn-secondary">
+            Reset
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Edit Category Form -->
+    <div *ngIf="selectedCategory" class="edit-form">
+      <h3>Edit Category</h3>
+      <form (ngSubmit)="updateCategory()" #editForm="ngForm">
+        <div class="form-group">
+          <label for="editCategoryName">Category Name *</label>
+          <input 
+            type="text" 
+            id="editCategoryName" 
+            [(ngModel)]="selectedCategory.categoryName" 
+            name="editCategoryName" 
+            required 
+            class="form-control">
+        </div>
+
+        <div class="form-group">
+          <label for="editDescription">Description</label>
+          <textarea 
+            id="editDescription" 
+            [(ngModel)]="selectedCategory.description" 
+            name="editDescription" 
+            class="form-control" 
+            rows="3"></textarea>
+        </div>
+
+        <div class="form-group">
+          <label class="checkbox-label">
+            <input 
+              type="checkbox" 
+              [(ngModel)]="selectedCategory.isActive" 
+              name="isActive">
+            <span class="checkbox-custom"></span>
+            Active
+          </label>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" [disabled]="!editForm.form.valid" class="btn btn-success">
+            Update Category
+          </button>
+          <button type="button" (click)="cancelEdit()" class="btn btn-secondary">
+            Cancel
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Categories List -->
+    <div class="categories-list" *ngIf="!isLoading">
+      <h3>All Categories ({{ categories.length }})</h3>
+      
+      <div *ngIf="categories.length === 0" class="no-data">
+        <p>No categories found. Create your first category!</p>
+      </div>
+
+      <div class="category-grid" *ngIf="categories.length > 0">
+        <div *ngFor="let category of categories" class="category-card">
+          <div class="category-header">
+            <h4>{{ category.categoryName }}</h4>
+            <span class="status" [class]="getStatusColor(category.isActive!)">
+              {{ category.isActive ? 'Active' : 'Inactive' }}
+            </span>
+          </div>
+          
+          <div class="category-body">
+            <p class="description">{{ category.description || 'No description available' }}</p>
+            <div class="category-details">
+              <div class="detail">
+                <span class="label">Category ID:</span>
+                <span class="value">#{{ category.categoryId }}</span>
+              </div>
+              <div class="detail">
+                <span class="label">Created:</span>
+                <span class="value">{{ category.createdAt | date:'short' }}</span>
+              </div>
+              <div class="detail">
+                <span class="label">Last Updated:</span>
+                <span class="value">{{ category.updatedAt | date:'short' }}</span>
+              </div>
+            </div>
+          </div>
+          
+          <div class="category-actions">
+            <button 
+              class="btn btn-toggle" 
+              [class]="category.isActive ? 'btn-warning' : 'btn-success'"
+              (click)="toggleCategoryStatus(category)">
+              {{ category.isActive ? 'Deactivate' : 'Activate' }}
+            </button>
+            <button class="btn btn-edit" (click)="editCategory(category)">
+              Edit
+            </button>
+            <button class="btn btn-delete" (click)="deleteCategory(category.categoryId!)">
+              Delete
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

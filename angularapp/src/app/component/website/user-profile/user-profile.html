@@ -1,0 +1,306 @@
+<!-- User Profile Page -->
+<div class="user-profile">
+  <!-- User Navigation Bar -->
+  <nav class="user-nav">
+    <div class="nav-container">
+      <div class="nav-brand">
+        <h2>👤 My Profile</h2>
+      </div>
+      <div class="nav-links">
+        <a (click)="navigateToDashboard()" class="nav-link">🏠 Dashboard</a>
+        <a (click)="navigateToAuctions()" class="nav-link">🔍 Browse Auctions</a>
+        <a (click)="navigateToMyBids()" class="nav-link">💰 My Bids</a>
+        <a (click)="navigateToWatchlist()" class="nav-link">⭐ Watchlist</a>
+        <a (click)="navigateToOrders()" class="nav-link">📦 Orders</a>
+        <a (click)="navigateToNotifications()" class="nav-link">🔔 Notifications</a>
+        <a (click)="navigateToSettings()" class="nav-link">⚙️ Settings</a>
+        <a (click)="logout()" class="nav-link logout">🚪 Logout</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <div class="content responsive-padding">
+    <!-- Profile Header -->
+    <div class="profile-header">
+      <div class="profile-card">
+        <div class="profile-image-section">
+          <div class="profile-image-container">
+            <img [src]="imagePreview || profile.profileImage" [alt]="getFullName()" class="profile-image">
+            <div class="image-overlay" *ngIf="isEditing">
+              <input type="file" accept="image/*" (change)="onFileSelected($event)" class="file-input">
+              <label for="file-input" class="upload-btn">📷 Change Photo</label>
+            </div>
+          </div>
+        </div>
+        
+        <div class="profile-info">
+          <h1 class="profile-name">{{ getFullName() }}</h1>
+          <p class="profile-email">{{ profile.email }}</p>
+          <p class="profile-age">Age: {{ getAge() }} years old</p>
+          <p class="member-since">Member since {{ getMemberSince() }}</p>
+          <p class="last-updated">Last updated: {{ getLastUpdated() }}</p>
+          
+          <div class="profile-actions">
+            <button class="btn btn-primary" *ngIf="!isEditing" (click)="toggleEdit()">
+              ✏️ Edit Profile
+            </button>
+            <div class="edit-actions" *ngIf="isEditing">
+              <button class="btn btn-success" (click)="saveProfile()">
+                💾 Save Changes
+              </button>
+              <button class="btn btn-secondary" (click)="cancelEdit()">
+                ❌ Cancel
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Statistics Section -->
+    <div class="stats-section">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon">💰</div>
+          <div class="stat-content">
+            <h3>Total Bids</h3>
+            <p class="stat-number">{{ getTotalBids() }}</p>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">🏆</div>
+          <div class="stat-content">
+            <h3>Won Auctions</h3>
+            <p class="stat-number">{{ getWonAuctions() }}</p>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">💵</div>
+          <div class="stat-content">
+            <h3>Total Spent</h3>
+            <p class="stat-number">${{ getTotalSpent() }}</p>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">⭐</div>
+          <div class="stat-content">
+            <h3>Watchlist Items</h3>
+            <p class="stat-number">{{ getWatchlistItems() }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Profile Details -->
+    <div class="profile-details">
+      <div class="details-grid">
+        <!-- Personal Information -->
+        <div class="detail-section">
+          <div class="card">
+            <div class="card-header">
+              <h3>👤 Personal Information</h3>
+            </div>
+            <div class="card-body">
+              <div class="form-group">
+                <label for="firstName">First Name</label>
+                <input 
+                  type="text" 
+                  id="firstName"
+                  class="form-control" 
+                  [(ngModel)]="profile.firstName"
+                  [readonly]="!isEditing">
+              </div>
+              
+              <div class="form-group">
+                <label for="lastName">Last Name</label>
+                <input 
+                  type="text" 
+                  id="lastName"
+                  class="form-control" 
+                  [(ngModel)]="profile.lastName"
+                  [readonly]="!isEditing">
+              </div>
+              
+              <div class="form-group">
+                <label for="email">Email</label>
+                <input 
+                  type="email" 
+                  id="email"
+                  class="form-control" 
+                  [(ngModel)]="profile.email"
+                  [readonly]="!isEditing">
+              </div>
+              
+              <div class="form-group">
+                <label for="phone">Phone</label>
+                <input 
+                  type="tel" 
+                  id="phone"
+                  class="form-control" 
+                  [(ngModel)]="profile.phone"
+                  [readonly]="!isEditing">
+              </div>
+              
+              <div class="form-group">
+                <label for="dateOfBirth">Date of Birth</label>
+                <input 
+                  type="date" 
+                  id="dateOfBirth"
+                  class="form-control" 
+                  [ngModel]="profile.dateOfBirth | date:'yyyy-MM-dd'"
+                  (ngModelChange)="updateDateOfBirth($event)"
+                  [readonly]="!isEditing">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Address Information -->
+        <div class="detail-section">
+          <div class="card">
+            <div class="card-header">
+              <h3>🏠 Address Information</h3>
+            </div>
+            <div class="card-body">
+              <div class="form-group">
+                <label for="street">Street Address</label>
+                <input 
+                  type="text" 
+                  id="street"
+                  class="form-control" 
+                  [(ngModel)]="profile.address.street"
+                  [readonly]="!isEditing">
+              </div>
+              
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="city">City</label>
+                  <input 
+                    type="text" 
+                    id="city"
+                    class="form-control" 
+                    [(ngModel)]="profile.address.city"
+                    [readonly]="!isEditing">
+                </div>
+                
+                <div class="form-group">
+                  <label for="state">State</label>
+                  <input 
+                    type="text" 
+                    id="state"
+                    class="form-control" 
+                    [(ngModel)]="profile.address.state"
+                    [readonly]="!isEditing">
+                </div>
+              </div>
+              
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="zipCode">ZIP Code</label>
+                  <input 
+                    type="text" 
+                    id="zipCode"
+                    class="form-control" 
+                    [(ngModel)]="profile.address.zipCode"
+                    [readonly]="!isEditing">
+                </div>
+                
+                <div class="form-group">
+                  <label for="country">Country</label>
+                  <input 
+                    type="text" 
+                    id="country"
+                    class="form-control" 
+                    [(ngModel)]="profile.address.country"
+                    [readonly]="!isEditing">
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bio Section -->
+        <div class="detail-section">
+          <div class="card">
+            <div class="card-header">
+              <h3>📝 Bio</h3>
+            </div>
+            <div class="card-body">
+              <div class="form-group">
+                <label for="bio">About Me</label>
+                <textarea 
+                  id="bio"
+                  class="form-control" 
+                  rows="4"
+                  [(ngModel)]="profile.bio"
+                  [readonly]="!isEditing"
+                  placeholder="Tell us about yourself..."></textarea>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Notification Preferences -->
+        <div class="detail-section">
+          <div class="card">
+            <div class="card-header">
+              <h3>🔔 Notification Preferences</h3>
+            </div>
+            <div class="card-body">
+              <div class="preference-item">
+                <label class="checkbox-label">
+                  <input 
+                    type="checkbox" 
+                    [(ngModel)]="profile.preferences.emailNotifications"
+                    [disabled]="!isEditing">
+                  📧 Email Notifications
+                </label>
+              </div>
+              
+              <div class="preference-item">
+                <label class="checkbox-label">
+                  <input 
+                    type="checkbox" 
+                    [(ngModel)]="profile.preferences.smsNotifications"
+                    [disabled]="!isEditing">
+                  📱 SMS Notifications
+                </label>
+              </div>
+              
+              <div class="preference-item">
+                <label class="checkbox-label">
+                  <input 
+                    type="checkbox" 
+                    [(ngModel)]="profile.preferences.bidAlerts"
+                    [disabled]="!isEditing">
+                  💰 Bid Alerts
+                </label>
+              </div>
+              
+              <div class="preference-item">
+                <label class="checkbox-label">
+                  <input 
+                    type="checkbox" 
+                    [(ngModel)]="profile.preferences.auctionEndingAlerts"
+                    [disabled]="!isEditing">
+                  ⏰ Auction End Alerts
+                </label>
+              </div>
+              
+              <div class="preference-item">
+                <label class="checkbox-label">
+                  <input 
+                    type="checkbox" 
+                    [(ngModel)]="profile.preferences.marketingEmails"
+                    [disabled]="!isEditing">
+                  📢 Marketing Emails
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

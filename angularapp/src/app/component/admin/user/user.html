@@ -1,0 +1,328 @@
+<div class="user-admin">
+  <!-- Navigation Bar -->
+  <nav class="admin-nav">
+    <div class="nav-brand">
+      <h3>Admin Dashboard</h3>
+    </div>
+    <div class="nav-links">
+      <a href="/admin/auction" class="nav-link">Auctions</a>
+      <a href="/admin/user" class="nav-link active">Users</a>
+      <a href="/admin/category" class="nav-link">Categories</a>
+      <a href="/admin/product" class="nav-link">Products</a>
+      <a href="/admin/bid" class="nav-link">Bids</a>
+      <a href="/admin/payment" class="nav-link">Payments</a>
+      <a href="/admin/review" class="nav-link">Reviews</a>
+      <a href="/admin/shipping" class="nav-link">Shipping</a>
+      <a href="/admin/notification" class="nav-link">Notifications</a>
+      <a href="/admin/user-profile" class="nav-link">Profiles</a>
+      <a href="/admin/watchlist" class="nav-link">Watchlist</a>
+      <a href="/login" class="nav-link logout">Logout</a>
+    </div>
+  </nav>
+
+  <div class="content responsive-padding">
+    <!-- Header with Stats -->
+    <div class="header">
+      <div class="header-info">
+        <h2>User Management</h2>
+        <div class="stats">
+          <span class="stat">
+            <span class="stat-number">{{ getActiveUsersCount() }}</span>
+            <span class="stat-label">Active</span>
+          </span>
+          <span class="stat">
+            <span class="stat-number">{{ getInactiveUsersCount() }}</span>
+            <span class="stat-label">Inactive</span>
+          </span>
+          <span class="stat">
+            <span class="stat-number">{{ getVerifiedUsersCount() }}</span>
+            <span class="stat-label">Verified</span>
+          </span>
+          <span class="stat">
+            <span class="stat-number">{{ users.length }}</span>
+            <span class="stat-label">Total Users</span>
+          </span>
+        </div>
+      </div>
+      <button class="btn btn-primary" (click)="showCreateForm = !showCreateForm">
+        {{ showCreateForm ? 'Cancel' : 'Add User' }}
+      </button>
+    </div>
+
+    <!-- Loading Spinner -->
+    <div *ngIf="isLoading" class="loading">
+      <p>Loading users...</p>
+    </div>
+
+    <!-- Create User Form -->
+    <div *ngIf="showCreateForm" class="create-form">
+      <h3>Add New User</h3>
+      <form (ngSubmit)="createUser()" #userForm="ngForm">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="username">Username *</label>
+            <input 
+              type="text" 
+              id="username" 
+              [(ngModel)]="newUser.username" 
+              name="username" 
+              required 
+              class="form-control"
+              placeholder="Enter username">
+          </div>
+          <div class="form-group">
+            <label for="email">Email *</label>
+            <input 
+              type="email" 
+              id="email" 
+              [(ngModel)]="newUser.email" 
+              name="email" 
+              required 
+              class="form-control"
+              placeholder="Enter email address">
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="firstName">First Name *</label>
+            <input 
+              type="text" 
+              id="firstName" 
+              [(ngModel)]="newUser.firstName" 
+              name="firstName" 
+              required 
+              class="form-control"
+              placeholder="Enter first name">
+          </div>
+          <div class="form-group">
+            <label for="lastName">Last Name *</label>
+            <input 
+              type="text" 
+              id="lastName" 
+              [(ngModel)]="newUser.lastName" 
+              name="lastName" 
+              required 
+              class="form-control"
+              placeholder="Enter last name">
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="password">Password *</label>
+            <div class="input-wrapper">
+              <input 
+                [type]="showPassword ? 'text' : 'password'" 
+                id="password" 
+                [(ngModel)]="newUser.password" 
+                name="password" 
+                required 
+                class="form-control"
+                placeholder="Enter password">
+              <button 
+                type="button" 
+                class="password-toggle" 
+                (click)="togglePasswordVisibility()">
+                {{ showPassword ? '👁️' : '👁️‍🗨️' }}
+              </button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="role">Role *</label>
+            <select 
+              id="role" 
+              [(ngModel)]="newUser.role" 
+              name="role" 
+              required 
+              class="form-control">
+              <option *ngFor="let role of userRoles" [value]="role">
+                {{ role | titlecase }}
+              </option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="phone">Phone</label>
+            <input 
+              type="tel" 
+              id="phone" 
+              [(ngModel)]="newUser.phone" 
+              name="phone" 
+              class="form-control"
+              placeholder="Enter phone number">
+          </div>
+          <div class="form-group">
+            <label for="dateOfBirth">Date of Birth</label>
+            <input 
+              type="date" 
+              id="dateOfBirth" 
+              [(ngModel)]="newUser.dateOfBirth" 
+              name="dateOfBirth" 
+              class="form-control">
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" [disabled]="!userForm.form.valid" class="btn btn-success">
+            Add User
+          </button>
+          <button type="button" (click)="resetForm()" class="btn btn-secondary">
+            Reset
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Edit User Form -->
+    <div *ngIf="selectedUser" class="edit-form">
+      <h3>Edit User - {{ selectedUser.username }}</h3>
+      <form (ngSubmit)="updateUser()" #editForm="ngForm">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="editFirstName">First Name *</label>
+            <input 
+              type="text" 
+              id="editFirstName" 
+              [(ngModel)]="selectedUser.firstName" 
+              name="editFirstName" 
+              required 
+              class="form-control">
+          </div>
+          <div class="form-group">
+            <label for="editLastName">Last Name *</label>
+            <input 
+              type="text" 
+              id="editLastName" 
+              [(ngModel)]="selectedUser.lastName" 
+              name="editLastName" 
+              required 
+              class="form-control">
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="editEmail">Email *</label>
+            <input 
+              type="email" 
+              id="editEmail" 
+              [(ngModel)]="selectedUser.email" 
+              name="editEmail" 
+              required 
+              class="form-control">
+          </div>
+          <div class="form-group">
+            <label for="editRole">Role *</label>
+            <select 
+              id="editRole" 
+              [(ngModel)]="selectedUser.role" 
+              name="editRole" 
+              required 
+              class="form-control">
+              <option *ngFor="let role of userRoles" [value]="role">
+                {{ role | titlecase }}
+              </option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="editPhone">Phone</label>
+            <input 
+              type="tel" 
+              id="editPhone" 
+              [(ngModel)]="selectedUser.phone" 
+              name="editPhone" 
+              class="form-control">
+          </div>
+          <div class="form-group">
+            <label for="editDateOfBirth">Date of Birth</label>
+            <input 
+              type="date" 
+              id="editDateOfBirth" 
+              [ngModel]="selectedUser.dateOfBirth | date:'yyyy-MM-dd'" 
+              (ngModelChange)="updateSelectedUserDateOfBirth($event)"
+              name="editDateOfBirth" 
+              class="form-control">
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-success">Update User</button>
+          <button type="button" (click)="cancelEdit()" class="btn btn-secondary">Cancel</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Users List -->
+    <div class="users-list" *ngIf="!isLoading">
+      <h3>All Users ({{ users.length }})</h3>
+      
+      <div *ngIf="users.length === 0" class="no-data">
+        <p>No users found.</p>
+      </div>
+
+      <div class="user-table" *ngIf="users.length > 0">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>User ID</th>
+              <th>Name</th>
+              <th>Username</th>
+              <th>Email</th>
+              <th>Role</th>
+              <th>Status</th>
+              <th>Verified</th>
+              <th>Joined</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let user of users">
+              <td>#{{ user.userId }}</td>
+              <td>{{ user.firstName }} {{ user.lastName }}</td>
+              <td>{{ user.username }}</td>
+              <td>{{ user.email }}</td>
+              <td>
+                <span class="role-badge" [class]="getRoleColor(user.role)">
+                  {{ user.role | titlecase }}
+                </span>
+              </td>
+              <td>
+                <span class="status-badge" [class]="getStatusColor(user.isActive!)">
+                  {{ user.isActive ? 'Active' : 'Inactive' }}
+                </span>
+              </td>
+              <td>
+                <span class="verified-badge" [class]="user.isVerified ? 'verified' : 'not-verified'">
+                  {{ user.isVerified ? '✓ Verified' : '✗ Not Verified' }}
+                </span>
+              </td>
+              <td>{{ user.createdAt | date:'short' }}</td>
+              <td class="actions">
+                <button class="btn btn-info" (click)="editUser(user)">Edit</button>
+                <button 
+                  class="btn" 
+                  [class]="user.isActive ? 'btn-warning' : 'btn-success'"
+                  (click)="toggleUserStatus(user)">
+                  {{ user.isActive ? 'Deactivate' : 'Activate' }}
+                </button>
+                <button 
+                  *ngIf="!user.isVerified" 
+                  class="btn btn-primary" 
+                  (click)="verifyUser(user)">
+                  Verify
+                </button>
+                <button class="btn btn-delete" (click)="deleteUser(user.userId!)">Delete</button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>

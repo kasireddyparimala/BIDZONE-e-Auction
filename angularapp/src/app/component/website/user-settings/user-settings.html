@@ -1,0 +1,325 @@
+<!-- User Settings Page -->
+<div class="user-settings">
+  <!-- User Navigation Bar -->
+  <nav class="user-nav">
+    <div class="nav-container">
+      <div class="nav-brand">
+        <h2>⚙️ Settings</h2>
+      </div>
+      <div class="nav-links">
+        <a (click)="navigateToDashboard()" class="nav-link">🏠 Dashboard</a>
+        <a (click)="navigateToAuctions()" class="nav-link">🔍 Browse Auctions</a>
+        <a (click)="navigateToMyBids()" class="nav-link">💰 My Bids</a>
+        <a (click)="navigateToWatchlist()" class="nav-link">⭐ Watchlist</a>
+        <a (click)="navigateToProfile()" class="nav-link">👤 Profile</a>
+        <a (click)="navigateToOrders()" class="nav-link">📦 Orders</a>
+        <a (click)="navigateToNotifications()" class="nav-link">🔔 Notifications</a>
+        <a (click)="logout()" class="nav-link logout">🚪 Logout</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <div class="content responsive-padding">
+    <!-- Settings Sections -->
+    <div class="settings-sections">
+      <!-- Notifications Settings -->
+      <div class="settings-section">
+        <div class="card">
+          <div class="card-header">
+            <h3>🔔 Notification Settings</h3>
+          </div>
+          <div class="card-body">
+            <div class="settings-grid">
+              <div class="setting-item">
+                <label class="checkbox-label">
+                  <input type="checkbox" [(ngModel)]="settings.notifications.emailNotifications">
+                  📧 Email Notifications
+                </label>
+                <p class="setting-description">Receive notifications via email</p>
+              </div>
+              
+              <div class="setting-item">
+                <label class="checkbox-label">
+                  <input type="checkbox" [(ngModel)]="settings.notifications.smsNotifications">
+                  📱 SMS Notifications
+                </label>
+                <p class="setting-description">Receive notifications via SMS</p>
+              </div>
+              
+              <div class="setting-item">
+                <label class="checkbox-label">
+                  <input type="checkbox" [(ngModel)]="settings.notifications.bidAlerts">
+                  💰 Bid Alerts
+                </label>
+                <p class="setting-description">Get notified when you're outbid</p>
+              </div>
+              
+              <div class="setting-item">
+                <label class="checkbox-label">
+                  <input type="checkbox" [(ngModel)]="settings.notifications.auctionEndAlerts">
+                  ⏰ Auction End Alerts
+                </label>
+                <p class="setting-description">Get notified when auctions are ending</p>
+              </div>
+              
+              <div class="setting-item">
+                <label class="checkbox-label">
+                  <input type="checkbox" [(ngModel)]="settings.notifications.marketingEmails">
+                  📢 Marketing Emails
+                </label>
+                <p class="setting-description">Receive promotional emails and updates</p>
+              </div>
+              
+              <div class="setting-item">
+                <label class="checkbox-label">
+                  <input type="checkbox" [(ngModel)]="settings.notifications.pushNotifications">
+                  🔔 Push Notifications
+                </label>
+                <p class="setting-description">Receive browser push notifications</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Privacy Settings -->
+      <div class="settings-section">
+        <div class="card">
+          <div class="card-header">
+            <h3>🔒 Privacy Settings</h3>
+          </div>
+          <div class="card-body">
+            <div class="settings-grid">
+              <div class="setting-item">
+                <label for="profileVisibility">Profile Visibility</label>
+                <select id="profileVisibility" class="form-control" [(ngModel)]="settings.privacy.profileVisibility">
+                  <option value="public">Public</option>
+                  <option value="private">Private</option>
+                  <option value="friends">Friends Only</option>
+                </select>
+                <p class="setting-description">Control who can see your profile</p>
+              </div>
+              
+              <div class="setting-item">
+                <label class="checkbox-label">
+                  <input type="checkbox" [(ngModel)]="settings.privacy.showEmail">
+                  📧 Show Email Address
+                </label>
+                <p class="setting-description">Display your email on your profile</p>
+              </div>
+              
+              <div class="setting-item">
+                <label class="checkbox-label">
+                  <input type="checkbox" [(ngModel)]="settings.privacy.showPhone">
+                  📱 Show Phone Number
+                </label>
+                <p class="setting-description">Display your phone number on your profile</p>
+              </div>
+              
+              <div class="setting-item">
+                <label class="checkbox-label">
+                  <input type="checkbox" [(ngModel)]="settings.privacy.allowMessages">
+                  💬 Allow Messages
+                </label>
+                <p class="setting-description">Allow other users to send you messages</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Security Settings -->
+      <div class="settings-section">
+        <div class="card">
+          <div class="card-header">
+            <h3>🛡️ Security Settings</h3>
+          </div>
+          <div class="card-body">
+            <div class="settings-grid">
+              <div class="setting-item">
+                <label class="checkbox-label">
+                  <input type="checkbox" [(ngModel)]="settings.security.twoFactorAuth">
+                  🔐 Two-Factor Authentication
+                </label>
+                <p class="setting-description">Add an extra layer of security to your account</p>
+              </div>
+              
+              <div class="setting-item">
+                <label class="checkbox-label">
+                  <input type="checkbox" [(ngModel)]="settings.security.loginAlerts">
+                  🚨 Login Alerts
+                </label>
+                <p class="setting-description">Get notified of new login attempts</p>
+              </div>
+              
+              <div class="setting-item">
+                <label for="sessionTimeout">Session Timeout (minutes)</label>
+                <select id="sessionTimeout" class="form-control" [(ngModel)]="settings.security.sessionTimeout">
+                  <option value="15">15 minutes</option>
+                  <option value="30">30 minutes</option>
+                  <option value="60">1 hour</option>
+                  <option value="120">2 hours</option>
+                </select>
+                <p class="setting-description">Automatically log out after inactivity</p>
+              </div>
+              
+              <div class="setting-item">
+                <button class="btn btn-warning" (click)="togglePasswordChange()">
+                  🔑 Change Password
+                </button>
+                <p class="setting-description">Update your account password</p>
+              </div>
+            </div>
+            
+            <!-- Password Change Form -->
+            <div class="password-form" *ngIf="isChangingPassword">
+              <div class="form-group">
+                <label for="currentPassword">Current Password</label>
+                <input type="password" id="currentPassword" class="form-control" [(ngModel)]="passwordForm.currentPassword">
+              </div>
+              
+              <div class="form-group">
+                <label for="newPassword">New Password</label>
+                <input type="password" id="newPassword" class="form-control" [(ngModel)]="passwordForm.newPassword">
+              </div>
+              
+              <div class="form-group">
+                <label for="confirmPassword">Confirm New Password</label>
+                <input type="password" id="confirmPassword" class="form-control" [(ngModel)]="passwordForm.confirmPassword">
+              </div>
+              
+              <div class="form-actions">
+                <button class="btn btn-success" (click)="changePassword()">
+                  💾 Update Password
+                </button>
+                <button class="btn btn-secondary" (click)="togglePasswordChange()">
+                  ❌ Cancel
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Preferences Settings -->
+      <div class="settings-section">
+        <div class="card">
+          <div class="card-header">
+            <h3>🎨 Preferences</h3>
+          </div>
+          <div class="card-body">
+            <div class="settings-grid">
+              <div class="setting-item">
+                <label for="currency">Currency</label>
+                <select id="currency" class="form-control" [(ngModel)]="settings.preferences.currency">
+                  <option value="USD">US Dollar ($)</option>
+                  <option value="EUR">Euro (€)</option>
+                  <option value="GBP">British Pound (£)</option>
+                  <option value="JPY">Japanese Yen (¥)</option>
+                </select>
+                <p class="setting-description">Default currency for displaying prices</p>
+              </div>
+              
+              <div class="setting-item">
+                <label for="timezone">Timezone</label>
+                <select id="timezone" class="form-control" [(ngModel)]="settings.preferences.timezone">
+                  <option value="America/New_York">Eastern Time</option>
+                  <option value="America/Chicago">Central Time</option>
+                  <option value="America/Denver">Mountain Time</option>
+                  <option value="America/Los_Angeles">Pacific Time</option>
+                  <option value="Europe/London">London</option>
+                  <option value="Europe/Paris">Paris</option>
+                  <option value="Asia/Tokyo">Tokyo</option>
+                </select>
+                <p class="setting-description">Your local timezone</p>
+              </div>
+              
+              <div class="setting-item">
+                <label for="language">Language</label>
+                <select id="language" class="form-control" [(ngModel)]="settings.preferences.language">
+                  <option value="en">English</option>
+                  <option value="es">Spanish</option>
+                  <option value="fr">French</option>
+                  <option value="de">German</option>
+                </select>
+                <p class="setting-description">Interface language</p>
+              </div>
+              
+              <div class="setting-item">
+                <label for="theme">Theme</label>
+                <select id="theme" class="form-control" [(ngModel)]="settings.preferences.theme">
+                  <option value="light">Light</option>
+                  <option value="dark">Dark</option>
+                  <option value="auto">Auto</option>
+                </select>
+                <p class="setting-description">Visual theme preference</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Data Management -->
+      <div class="settings-section">
+        <div class="card">
+          <div class="card-header">
+            <h3>📊 Data Management</h3>
+          </div>
+          <div class="card-body">
+            <div class="settings-grid">
+              <div class="setting-item">
+                <button class="btn btn-info" (click)="exportSettings()">
+                  📤 Export Settings
+                </button>
+                <p class="setting-description">Download your settings as a JSON file</p>
+              </div>
+              
+              <div class="setting-item">
+                <label for="importSettings" class="btn btn-info">
+                  📥 Import Settings
+                </label>
+                <input type="file" id="importSettings" accept=".json" (change)="importSettings($event)" style="display: none;">
+                <p class="setting-description">Import settings from a JSON file</p>
+              </div>
+              
+              <div class="setting-item">
+                <button class="btn btn-warning" (click)="resetSettings()">
+                  🔄 Reset to Default
+                </button>
+                <p class="setting-description">Reset all settings to default values</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Account Management -->
+      <div class="settings-section">
+        <div class="card danger-card">
+          <div class="card-header">
+            <h3>⚠️ Account Management</h3>
+          </div>
+          <div class="card-body">
+            <div class="setting-item">
+              <button class="btn btn-danger" (click)="deleteAccount()">
+                🗑️ Delete Account
+              </button>
+              <p class="setting-description">Permanently delete your account and all data</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Save Settings -->
+    <div class="save-section">
+      <div class="save-actions">
+        <button class="btn btn-primary btn-lg" (click)="saveSettings()" [disabled]="isSaving">
+          <span *ngIf="isSaving">💾 Saving...</span>
+          <span *ngIf="!isSaving">💾 Save All Settings</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

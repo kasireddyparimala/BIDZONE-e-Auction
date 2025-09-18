@@ -1,0 +1,282 @@
+<div class="review-admin">
+  <!-- Navigation Bar -->
+  <nav class="admin-nav">
+    <div class="nav-brand">
+      <h3>Admin Dashboard</h3>
+    </div>
+    <div class="nav-links">
+      <a href="/admin/auction" class="nav-link">Auctions</a>
+      <a href="/admin/user" class="nav-link">Users</a>
+      <a href="/admin/category" class="nav-link">Categories</a>
+      <a href="/admin/product" class="nav-link">Products</a>
+      <a href="/admin/bid" class="nav-link">Bids</a>
+      <a href="/admin/payment" class="nav-link">Payments</a>
+      <a href="/admin/review" class="nav-link active">Reviews</a>
+      <a href="/admin/shipping" class="nav-link">Shipping</a>
+      <a href="/admin/notification" class="nav-link">Notifications</a>
+      <a href="/admin/user-profile" class="nav-link">Profiles</a>
+      <a href="/admin/watchlist" class="nav-link">Watchlist</a>
+      <a href="/login" class="nav-link logout">Logout</a>
+    </div>
+  </nav>
+
+  <div class="content">
+    <!-- Header with Stats -->
+    <div class="header">
+      <div class="header-info">
+        <h2>Review Management</h2>
+        <div class="stats">
+          <span class="stat">
+            <span class="stat-number">{{ getAverageRating() }}</span>
+            <span class="stat-label">Avg Rating</span>
+          </span>
+          <span class="stat">
+            <span class="stat-number">{{ getSellerReviewsCount() }}</span>
+            <span class="stat-label">Seller Reviews</span>
+          </span>
+          <span class="stat">
+            <span class="stat-number">{{ getBuyerReviewsCount() }}</span>
+            <span class="stat-label">Buyer Reviews</span>
+          </span>
+          <span class="stat">
+            <span class="stat-number">{{ reviews.length }}</span>
+            <span class="stat-label">Total Reviews</span>
+          </span>
+        </div>
+      </div>
+      <button class="btn btn-primary" (click)="showCreateForm = !showCreateForm">
+        {{ showCreateForm ? 'Cancel' : 'Add Review' }}
+      </button>
+    </div>
+
+    <!-- Filters -->
+    <div class="filters">
+      <div class="filter-group">
+        <label for="filterType">Type:</label>
+        <select id="filterType" [(ngModel)]="filterType" class="form-control">
+          <option value="ALL">All Types</option>
+          <option *ngFor="let type of reviewTypeOptions" [value]="type">
+            {{ type.replace('_', ' ') | titlecase }}
+          </option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label for="filterRating">Rating:</label>
+        <select id="filterRating" [(ngModel)]="filterRating" class="form-control">
+          <option value="ALL">All Ratings</option>
+          <option value="5">5 Stars</option>
+          <option value="4">4 Stars</option>
+          <option value="3">3 Stars</option>
+          <option value="2">2 Stars</option>
+          <option value="1">1 Star</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Loading Spinner -->
+    <div *ngIf="isLoading" class="loading">
+      <p>Loading reviews...</p>
+    </div>
+
+    <!-- Create Review Form -->
+    <div *ngIf="showCreateForm" class="create-form">
+      <h3>Add New Review</h3>
+      <form (ngSubmit)="createReview()" #reviewForm="ngForm">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="reviewerId">Reviewer *</label>
+            <select 
+              id="reviewerId" 
+              [(ngModel)]="newReview.reviewerId" 
+              name="reviewerId" 
+              required 
+              class="form-control">
+              <option value="1">John Doe</option>
+              <option value="2">Jane Smith</option>
+              <option value="3">Mike Johnson</option>
+              <option value="4">Sarah Wilson</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="revieweeId">Reviewee *</label>
+            <select 
+              id="revieweeId" 
+              [(ngModel)]="newReview.revieweeId" 
+              name="revieweeId" 
+              required 
+              class="form-control">
+              <option value="1">John Doe</option>
+              <option value="2">Jane Smith</option>
+              <option value="3">Mike Johnson</option>
+              <option value="4">Sarah Wilson</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="auctionId">Auction *</label>
+            <select 
+              id="auctionId" 
+              [(ngModel)]="newReview.auctionId" 
+              name="auctionId" 
+              required 
+              class="form-control">
+              <option value="1">iPhone 13 Pro</option>
+              <option value="2">MacBook Air M2</option>
+              <option value="3">Samsung Galaxy S23</option>
+              <option value="4">iPad Pro 11"</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="reviewType">Review Type *</label>
+            <select 
+              id="reviewType" 
+              [(ngModel)]="newReview.reviewType" 
+              name="reviewType" 
+              required 
+              class="form-control">
+              <option *ngFor="let type of reviewTypeOptions" [value]="type">
+                {{ type.replace('_', ' ') | titlecase }}
+              </option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="rating">Rating *</label>
+          <select 
+            id="rating" 
+            [(ngModel)]="newReview.rating" 
+            name="rating" 
+            required 
+            class="form-control">
+            <option value="5">★★★★★ (5 stars)</option>
+            <option value="4">★★★★☆ (4 stars)</option>
+            <option value="3">★★★☆☆ (3 stars)</option>
+            <option value="2">★★☆☆☆ (2 stars)</option>
+            <option value="1">★☆☆☆☆ (1 star)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="comment">Comment *</label>
+          <textarea 
+            id="comment" 
+            [(ngModel)]="newReview.comment" 
+            name="comment" 
+            required 
+            rows="4"
+            class="form-control"
+            placeholder="Write your review comment...">
+          </textarea>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" [disabled]="!reviewForm.form.valid" class="btn btn-success">
+            Add Review
+          </button>
+          <button type="button" (click)="resetForm()" class="btn btn-secondary">
+            Reset
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Edit Review Form -->
+    <div *ngIf="selectedReview" class="edit-form">
+      <h3>Edit Review #{{ selectedReview.reviewId }}</h3>
+      <form (ngSubmit)="updateReview()" #editForm="ngForm">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="editRating">Rating *</label>
+            <select 
+              id="editRating" 
+              [(ngModel)]="selectedReview.rating" 
+              name="editRating" 
+              required 
+              class="form-control">
+              <option value="5">★★★★★ (5 stars)</option>
+              <option value="4">★★★★☆ (4 stars)</option>
+              <option value="3">★★★☆☆ (3 stars)</option>
+              <option value="2">★★☆☆☆ (2 stars)</option>
+              <option value="1">★☆☆☆☆ (1 star)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="editType">Review Type *</label>
+            <select 
+              id="editType" 
+              [(ngModel)]="selectedReview.reviewType" 
+              name="editType" 
+              required 
+              class="form-control">
+              <option *ngFor="let type of reviewTypeOptions" [value]="type">
+                {{ type.replace('_', ' ') | titlecase }}
+              </option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="editComment">Comment *</label>
+          <textarea 
+            id="editComment" 
+            [(ngModel)]="selectedReview.comment" 
+            name="editComment" 
+            required 
+            rows="4"
+            class="form-control">
+          </textarea>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-success">Update Review</button>
+          <button type="button" (click)="cancelEdit()" class="btn btn-secondary">Cancel</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Reviews List -->
+    <div class="reviews-list" *ngIf="!isLoading">
+      <h3>All Reviews ({{ filteredReviews.length }})</h3>
+      
+      <div *ngIf="filteredReviews.length === 0" class="no-data">
+        <p>No reviews found matching the current filters.</p>
+      </div>
+
+      <div class="review-cards" *ngIf="filteredReviews.length > 0">
+        <div *ngFor="let review of filteredReviews" class="review-card">
+          <div class="review-header">
+            <div class="reviewer-info">
+              <h4>{{ getUserName(review.reviewerId) }}</h4>
+              <span class="review-type" [class]="getTypeColor(review.reviewType)">
+                {{ review.reviewType.replace('_', ' ') }}
+              </span>
+            </div>
+            <div class="rating" [class]="getRatingColor(review.rating)">
+              {{ getRatingStars(review.rating) }}
+              <span class="rating-number">({{ review.rating }}/5)</span>
+            </div>
+          </div>
+          
+          <div class="review-body">
+            <div class="review-details">
+              <p><strong>For:</strong> {{ getUserName(review.revieweeId) }}</p>
+              <p><strong>Auction:</strong> {{ getAuctionTitle(review.auctionId) }}</p>
+              <p><strong>Date:</strong> {{ review.createdAt | date:'medium' }}</p>
+            </div>
+            <div class="comment">
+              <p>{{ review.comment }}</p>
+            </div>
+          </div>
+          
+          <div class="review-actions">
+            <button class="btn btn-info" (click)="editReview(review)">Edit</button>
+            <button class="btn btn-delete" (click)="deleteReview(review.reviewId!)">Delete</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

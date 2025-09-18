@@ -1,0 +1,253 @@
+<div class="profile-admin">
+  <!-- Navigation Bar -->
+  <nav class="admin-nav">
+    <div class="nav-brand">
+      <h3>Admin Dashboard</h3>
+    </div>
+    <div class="nav-links">
+      <a href="/admin/auction" class="nav-link">Auctions</a>
+      <a href="/admin/user" class="nav-link">Users</a>
+      <a href="/admin/category" class="nav-link">Categories</a>
+      <a href="/admin/product" class="nav-link">Products</a>
+      <a href="/admin/bid" class="nav-link">Bids</a>
+      <a href="/admin/payment" class="nav-link">Payments</a>
+      <a href="/admin/review" class="nav-link">Reviews</a>
+      <a href="/admin/shipping" class="nav-link">Shipping</a>
+      <a href="/admin/notification" class="nav-link">Notifications</a>
+      <a href="/admin/user-profile" class="nav-link active">Profiles</a>
+      <a href="/admin/watchlist" class="nav-link">Watchlist</a>
+      <a href="/login" class="nav-link logout">Logout</a>
+    </div>
+  </nav>
+
+  <div class="content">
+    <!-- Header with Stats -->
+    <div class="header">
+      <div class="header-info">
+        <h2>User Profile Management</h2>
+        <div class="stats">
+          <span class="stat">
+            <span class="stat-number">{{ getPublicProfilesCount() }}</span>
+            <span class="stat-label">Public</span>
+          </span>
+          <span class="stat">
+            <span class="stat-number">{{ getPrivateProfilesCount() }}</span>
+            <span class="stat-label">Private</span>
+          </span>
+          <span class="stat">
+            <span class="stat-number">{{ profiles.length }}</span>
+            <span class="stat-label">Total</span>
+          </span>
+        </div>
+      </div>
+      <button class="btn btn-primary" (click)="showCreateForm = !showCreateForm">
+        {{ showCreateForm ? 'Cancel' : 'Create Profile' }}
+      </button>
+    </div>
+
+    <!-- Loading Spinner -->
+    <div *ngIf="isLoading" class="loading">
+      <p>Loading profiles...</p>
+    </div>
+
+    <!-- Create Profile Form -->
+    <div *ngIf="showCreateForm" class="create-form">
+      <h3>Create New Profile</h3>
+      <form (ngSubmit)="createProfile()" #profileForm="ngForm">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="userId">User *</label>
+            <select 
+              id="userId" 
+              [(ngModel)]="newProfile.userId" 
+              name="userId" 
+              required 
+              class="form-control">
+              <option value="1">John Doe</option>
+              <option value="2">Jane Smith</option>
+              <option value="3">Mike Johnson</option>
+              <option value="4">Sarah Wilson</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="website">Website</label>
+            <input 
+              type="url" 
+              id="website" 
+              [(ngModel)]="newProfile.website" 
+              name="website" 
+              class="form-control"
+              placeholder="https://example.com">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="bio">Bio</label>
+          <textarea 
+            id="bio" 
+            [(ngModel)]="newProfile.bio" 
+            name="bio" 
+            rows="3"
+            class="form-control"
+            placeholder="Tell us about yourself...">
+          </textarea>
+        </div>
+
+        <!-- Photo Upload Section -->
+        <div class="form-group photo-upload">
+          <label>Profile Photo</label>
+          <div class="photo-upload-area">
+            <div *ngIf="photoPreview" class="photo-preview">
+              <img [src]="photoPreview" alt="Profile preview">
+              <button type="button" class="btn btn-danger btn-remove" (click)="removePhoto()">
+                Remove
+              </button>
+            </div>
+            <div *ngIf="!photoPreview" class="photo-placeholder">
+              <p>No photo selected</p>
+            </div>
+            <input 
+              type="file" 
+              id="photoUpload" 
+              (change)="onPhotoSelected($event)"
+              accept="image/*"
+              class="file-input">
+            <div class="upload-actions">
+              <label for="photoUpload" class="btn btn-secondary">Choose File</label>
+              <button 
+                type="button" 
+                *ngIf="selectedPhoto" 
+                class="btn btn-success"
+                [disabled]="uploadingPhoto"
+                (click)="uploadPhoto()">
+                {{ uploadingPhoto ? 'Uploading...' : 'Upload Photo' }}
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" [disabled]="!profileForm.form.valid" class="btn btn-success">
+            Create Profile
+          </button>
+          <button type="button" (click)="resetForm()" class="btn btn-secondary">
+            Reset
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Edit Profile Form -->
+    <div *ngIf="selectedProfile" class="edit-form">
+      <h3>Edit Profile - {{ getUserName(selectedProfile.userId) }}</h3>
+      <form (ngSubmit)="updateProfile()" #editForm="ngForm">
+        <div class="form-group">
+          <label for="editBio">Bio</label>
+          <textarea 
+            id="editBio" 
+            [(ngModel)]="selectedProfile.bio" 
+            name="editBio" 
+            rows="3"
+            class="form-control">
+          </textarea>
+        </div>
+
+        <!-- Photo Upload Section for Edit -->
+        <div class="form-group photo-upload">
+          <label>Profile Photo</label>
+          <div class="photo-upload-area">
+            <div *ngIf="photoPreview || selectedProfile.avatar" class="photo-preview">
+              <img [src]="photoPreview || selectedProfile.avatar" alt="Profile preview">
+              <button type="button" class="btn btn-danger btn-remove" (click)="removePhoto()">
+                Remove
+              </button>
+            </div>
+            <div *ngIf="!photoPreview && !selectedProfile.avatar" class="photo-placeholder">
+              <p>No photo selected</p>
+            </div>
+            <input 
+              type="file" 
+              id="editPhotoUpload" 
+              (change)="onPhotoSelected($event)"
+              accept="image/*"
+              class="file-input">
+            <div class="upload-actions">
+              <label for="editPhotoUpload" class="btn btn-secondary">Choose File</label>
+              <button 
+                type="button" 
+                *ngIf="selectedPhoto" 
+                class="btn btn-success"
+                [disabled]="uploadingPhoto"
+                (click)="uploadPhoto()">
+                {{ uploadingPhoto ? 'Uploading...' : 'Upload Photo' }}
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-success">Update Profile</button>
+          <button type="button" (click)="cancelEdit()" class="btn btn-secondary">Cancel</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Profiles List -->
+    <div class="profiles-list" *ngIf="!isLoading">
+      <h3>All Profiles ({{ profiles.length }})</h3>
+      
+      <div *ngIf="profiles.length === 0" class="no-data">
+        <p>No profiles found.</p>
+      </div>
+
+      <div class="profile-cards" *ngIf="profiles.length > 0">
+        <div *ngFor="let profile of profiles" class="profile-card">
+          <div class="profile-header">
+            <div class="profile-avatar">
+              <img 
+                *ngIf="profile.avatar" 
+                [src]="profile.avatar" 
+                [alt]="getUserName(profile.userId)"
+                class="avatar-image">
+              <div *ngIf="!profile.avatar" class="avatar-placeholder">
+                {{ getUserName(profile.userId).charAt(0) }}
+              </div>
+            </div>
+            <div class="profile-info">
+              <h4>{{ getUserName(profile.userId) }}</h4>
+              <span class="visibility-badge" [class]="getVisibilityColor(profile.visibility)">
+                {{ getVisibilityText(profile.visibility) }}
+              </span>
+              <div class="ratings">
+                <span class="rating">Profile ID: {{ profile.id }}</span>
+                <span class="rating">User ID: {{ profile.userId }}</span>
+              </div>
+            </div>
+          </div>
+          
+          <div class="profile-body">
+            <div class="bio" *ngIf="profile.bio">
+              <p>{{ profile.bio }}</p>
+            </div>
+            <div class="profile-details">
+              <p *ngIf="profile.location"><strong>Location:</strong> {{ profile.location }}</p>
+              <p *ngIf="profile.website"><strong>Website:</strong> 
+                <a [href]="profile.website" target="_blank">{{ profile.website }}</a>
+              </p>
+              <div class="stats">
+                <span>Created: {{ profile.createdAt | date:'short' }}</span>
+                <span>Updated: {{ profile.updatedAt | date:'short' }}</span>
+              </div>
+              <p><strong>Joined:</strong> {{ profile.createdAt | date:'mediumDate' }}</p>
+            </div>
+          </div>
+          
+          <div class="profile-actions">
+            <button class="btn btn-primary" (click)="editProfile(profile)">Edit</button>
+            <button class="btn btn-delete" (click)="deleteProfile(profile.id!)">Delete</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

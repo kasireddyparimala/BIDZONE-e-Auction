@@ -1,0 +1,257 @@
+<div class="payment-admin">
+  <!-- Navigation Bar -->
+  <nav class="admin-nav">
+    <div class="nav-brand">
+      <h3>Admin Dashboard</h3>
+    </div>
+    <div class="nav-links">
+      <a href="/admin/auction" class="nav-link">Auctions</a>
+      <a href="/admin/user" class="nav-link">Users</a>
+      <a href="/admin/category" class="nav-link">Categories</a>
+      <a href="/admin/product" class="nav-link">Products</a>
+      <a href="/admin/bid" class="nav-link">Bids</a>
+      <a href="/admin/payment" class="nav-link active">Payments</a>
+      <a href="/admin/review" class="nav-link">Reviews</a>
+      <a href="/admin/shipping" class="nav-link">Shipping</a>
+      <a href="/admin/notification" class="nav-link">Notifications</a>
+      <a href="/admin/user-profile" class="nav-link">Profiles</a>
+      <a href="/admin/watchlist" class="nav-link">Watchlist</a>
+      <a href="/login" class="nav-link logout">Logout</a>
+    </div>
+  </nav>
+
+  <div class="content">
+    <!-- Header with Stats -->
+    <div class="header">
+      <div class="header-info">
+        <h2>Payment Management</h2>
+        <div class="stats">
+          <span class="stat">
+            <span class="stat-number">{{ getCompletedPaymentsCount() }}</span>
+            <span class="stat-label">Completed</span>
+          </span>
+          <span class="stat">
+            <span class="stat-number">{{ getPendingPaymentsCount() }}</span>
+            <span class="stat-label">Pending</span>
+          </span>
+          <span class="stat">
+            <span class="stat-number">${{ getTotalRevenue() | number:'1.2-2' }}</span>
+            <span class="stat-label">Revenue</span>
+          </span>
+          <span class="stat">
+            <span class="stat-number">${{ getTotalProcessingFees() | number:'1.2-2' }}</span>
+            <span class="stat-label">Fees</span>
+          </span>
+        </div>
+      </div>
+      <button class="btn btn-primary" (click)="showCreateForm = !showCreateForm">
+        {{ showCreateForm ? 'Cancel' : 'Process Payment' }}
+      </button>
+    </div>
+
+    <!-- Loading Spinner -->
+    <div *ngIf="isLoading" class="loading">
+      <p>Loading payments...</p>
+    </div>
+
+    <!-- Create Payment Form -->
+    <div *ngIf="showCreateForm" class="create-form">
+      <h3>Process New Payment</h3>
+      <form (ngSubmit)="createPayment()" #paymentForm="ngForm">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="auctionId">Auction *</label>
+            <select 
+              id="auctionId" 
+              [(ngModel)]="newPayment.auctionId" 
+              name="auctionId" 
+              required 
+              class="form-control">
+              <option value="1">iPhone 13 Pro</option>
+              <option value="2">MacBook Air M2</option>
+              <option value="3">Samsung Galaxy S23</option>
+              <option value="4">iPad Pro 11"</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="payerId">Payer *</label>
+            <select 
+              id="payerId" 
+              [(ngModel)]="newPayment.payerId" 
+              name="payerId" 
+              required 
+              class="form-control">
+              <option value="1">John Doe</option>
+              <option value="2">Jane Smith</option>
+              <option value="3">Mike Johnson</option>
+              <option value="4">Sarah Wilson</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="amount">Amount ($) *</label>
+            <input 
+              type="number" 
+              id="amount" 
+              [(ngModel)]="newPayment.amount" 
+              name="amount" 
+              required 
+              min="0.01"
+              step="0.01"
+              class="form-control"
+              placeholder="Enter payment amount">
+          </div>
+          <div class="form-group">
+            <label for="paymentMethod">Payment Method *</label>
+            <select 
+              id="paymentMethod" 
+              [(ngModel)]="newPayment.paymentMethod" 
+              name="paymentMethod" 
+              required 
+              class="form-control">
+              <option *ngFor="let method of paymentMethodOptions" [value]="method">
+                {{ method.replace('_', ' ') | titlecase }}
+              </option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" [disabled]="!paymentForm.form.valid" class="btn btn-success">
+            Process Payment
+          </button>
+          <button type="button" (click)="resetForm()" class="btn btn-secondary">
+            Reset
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Edit Payment Form -->
+    <div *ngIf="selectedPayment" class="edit-form">
+      <h3>Edit Payment #{{ selectedPayment.paymentId }}</h3>
+      <form (ngSubmit)="updatePayment()" #editForm="ngForm">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="editStatus">Status *</label>
+            <select 
+              id="editStatus" 
+              [(ngModel)]="selectedPayment.paymentStatus" 
+              name="editStatus" 
+              required 
+              class="form-control">
+              <option *ngFor="let status of paymentStatusOptions" [value]="status">
+                {{ status | titlecase }}
+              </option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="editTransactionId">Transaction ID</label>
+            <input 
+              type="text" 
+              id="editTransactionId" 
+              [(ngModel)]="selectedPayment.transactionId" 
+              name="editTransactionId" 
+              class="form-control"
+              readonly>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="editAmount">Amount ($)</label>
+            <input 
+              type="number" 
+              id="editAmount" 
+              [(ngModel)]="selectedPayment.amount" 
+              name="editAmount" 
+              step="0.01"
+              class="form-control"
+              readonly>
+          </div>
+          <div class="form-group">
+            <label for="editNotes">Notes</label>
+            <textarea 
+              id="editNotes" 
+              [(ngModel)]="selectedPayment.notes" 
+              name="editNotes" 
+              rows="3"
+              class="form-control"
+              placeholder="Payment notes and processing details...">
+            </textarea>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-success">Update Payment</button>
+          <button type="button" (click)="cancelEdit()" class="btn btn-secondary">Cancel</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Payments List -->
+    <div class="payments-list" *ngIf="!isLoading">
+      <h3>All Payments ({{ payments.length }})</h3>
+      
+      <div *ngIf="payments.length === 0" class="no-data">
+        <p>No payments found.</p>
+      </div>
+
+      <div class="payment-table" *ngIf="payments.length > 0">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Payment ID</th>
+              <th>Auction</th>
+              <th>Payer</th>
+              <th>Amount</th>
+              <th>Method</th>
+              <th>Status</th>
+              <th>Transaction ID</th>
+              <th>Date</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let payment of payments">
+              <td>#{{ payment.paymentId }}</td>
+              <td>{{ getAuctionTitle(payment.auctionId) }}</td>
+              <td>{{ getPayerName(payment.payerId) }}</td>
+              <td class="amount">${{ payment.amount | number:'1.2-2' }}</td>
+              <td>
+                <span class="method-badge" [class]="getMethodColor(payment.paymentMethod)">
+                  {{ payment.paymentMethod.replace('_', ' ') }}
+                </span>
+              </td>
+              <td>
+                <span class="status-badge" [class]="getStatusColor(payment.paymentStatus)">
+                  {{ payment.paymentStatus }}
+                </span>
+              </td>
+              <td class="transaction-id">{{ payment.transactionId }}</td>
+              <td>{{ payment.paymentDate | date:'short' }}</td>
+              <td class="actions">
+                <button class="btn btn-info" (click)="editPayment(payment)">Edit</button>
+                <button 
+                  *ngIf="payment.paymentStatus === 'COMPLETED'" 
+                  class="btn btn-warning" 
+                  (click)="processRefund(payment)">
+                  Refund
+                </button>
+                <button 
+                  *ngIf="payment.paymentStatus === 'FAILED'" 
+                  class="btn btn-success" 
+                  (click)="retryPayment(payment)">
+                  Retry
+                </button>
+                <button class="btn btn-delete" (click)="deletePayment(payment.paymentId!)">Delete</button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>

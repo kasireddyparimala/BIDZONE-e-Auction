@@ -1,0 +1,225 @@
+<!-- User Auctions Page -->
+<div class="user-auctions">
+  <!-- User Navigation Bar -->
+  <nav class="user-nav">
+    <div class="nav-container">
+      <div class="nav-brand">
+        <h2>🔍 Browse Auctions</h2>
+      </div>
+      <div class="nav-links">
+        <a (click)="navigateToDashboard()" class="nav-link">🏠 Dashboard</a>
+        <a (click)="navigateToMyBids()" class="nav-link">💰 My Bids</a>
+        <a (click)="navigateToWatchlist()" class="nav-link">⭐ Watchlist</a>
+        <a (click)="navigateToProfile()" class="nav-link">👤 Profile</a>
+        <a (click)="navigateToOrders()" class="nav-link">📦 Orders</a>
+        <a (click)="navigateToNotifications()" class="nav-link">🔔 Notifications</a>
+        <a (click)="navigateToSettings()" class="nav-link">⚙️ Settings</a>
+        <a (click)="logout()" class="nav-link logout">🚪 Logout</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <div class="content responsive-padding">
+    <!-- Statistics Section -->
+    <div class="stats-section">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon">🔍</div>
+          <div class="stat-content">
+            <h3>Total Auctions</h3>
+            <p class="stat-number">{{ getTotalAuctions() }}</p>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">🎯</div>
+          <div class="stat-content">
+            <h3>Active Auctions</h3>
+            <p class="stat-number">{{ getActiveAuctions() }}</p>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">🏁</div>
+          <div class="stat-content">
+            <h3>Ended Auctions</h3>
+            <p class="stat-number">{{ getEndedAuctions() }}</p>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">📊</div>
+          <div class="stat-content">
+            <h3>Filtered Results</h3>
+            <p class="stat-number">{{ filteredAuctions.length }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Search and Filter Section -->
+    <div class="search-filter-section">
+      <div class="card">
+        <div class="card-header">
+          <h3>🔍 Search & Filter Auctions</h3>
+        </div>
+        <div class="card-body">
+          <div class="search-filters">
+            <div class="form-group">
+              <label for="search">Search Auctions</label>
+              <input 
+                type="text" 
+                id="search"
+                class="form-control" 
+                placeholder="Search by title or description..."
+                [(ngModel)]="searchTerm"
+                (ngModelChange)="onSearchChange()">
+            </div>
+            
+            <div class="form-row">
+              <div class="form-group">
+                <label for="category">Category</label>
+                <select 
+                  id="category"
+                  class="form-control" 
+                  [(ngModel)]="selectedCategory"
+                  (ngModelChange)="onCategoryChange()">
+                  <option value="">All Categories</option>
+                  <option value="1">Electronics</option>
+                  <option value="2">Furniture</option>
+                  <option value="3">Collectibles</option>
+                  <option value="4">Art</option>
+                  <option value="5">Jewelry</option>
+                </select>
+              </div>
+              
+              <div class="form-group">
+                <label for="status">Status</label>
+                <select 
+                  id="status"
+                  class="form-control" 
+                  [(ngModel)]="selectedStatus"
+                  (ngModelChange)="onStatusChange()">
+                  <option value="">All Status</option>
+                  <option value="ACTIVE">Active</option>
+                  <option value="ENDED">Ended</option>
+                  <option value="CANCELLED">Cancelled</option>
+                </select>
+              </div>
+              
+              <div class="form-group">
+                <label for="sort">Sort By</label>
+                <select 
+                  id="sort"
+                  class="form-control" 
+                  [(ngModel)]="sortBy"
+                  (ngModelChange)="onSortChange()">
+                  <option value="endTime">Ending Soon</option>
+                  <option value="currentBid">Highest Bid</option>
+                  <option value="title">Title A-Z</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Auctions List -->
+    <div class="auctions-section">
+      <div class="section-header">
+        <h3>🏆 Available Auctions ({{ filteredAuctions.length }})</h3>
+      </div>
+      
+      <div class="auctions-grid" *ngIf="filteredAuctions.length > 0; else noAuctions">
+        <div class="auction-card" *ngFor="let auction of filteredAuctions">
+          <div class="auction-image">
+            <img [src]="auction.images[0]" [alt]="auction.title">
+            <div class="auction-status" [class]="getStatusColor(auction.status)">
+              {{ getStatusText(auction.status) }}
+            </div>
+            <div class="auction-condition" [class]="getConditionColor(auction.condition)">
+              {{ auction.condition }}
+            </div>
+          </div>
+          
+          <div class="auction-content">
+            <h4 class="auction-title">{{ auction.title }}</h4>
+            <p class="auction-description">{{ auction.description }}</p>
+            
+            <div class="auction-details">
+              <div class="detail-row">
+                <span class="label">Current Bid:</span>
+                <span class="value current-bid">${{ auction.currentBid }}</span>
+              </div>
+              <div class="detail-row">
+                <span class="label">Starting Price:</span>
+                <span class="value">${{ auction.startingPrice }}</span>
+              </div>
+              <div class="detail-row">
+                <span class="label">Reserve Price:</span>
+                <span class="value">${{ auction.reservePrice }}</span>
+              </div>
+              <div class="detail-row">
+                <span class="label">Time Left:</span>
+                <span class="value time-left">{{ getTimeLeft(auction.endTime) }}</span>
+              </div>
+              <div class="detail-row">
+                <span class="label">Location:</span>
+                <span class="value">{{ auction.location }}</span>
+              </div>
+            </div>
+            
+            <div class="auction-actions">
+              <button class="btn btn-primary" (click)="placeBid(auction)" 
+                      *ngIf="auction.status === 'ACTIVE'">
+                💰 Place Bid
+              </button>
+              <button class="btn btn-secondary" (click)="addToWatchlist(auction)">
+                ⭐ Add to Watchlist
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <ng-template #noAuctions>
+        <div class="no-auctions">
+          <div class="no-auctions-icon">🔍</div>
+          <h3>No auctions found</h3>
+          <p>Try adjusting your search criteria or check back later for new auctions.</p>
+        </div>
+      </ng-template>
+    </div>
+  </div>
+
+  <!-- Bid Modal -->
+  <div class="modal-overlay" *ngIf="selectedAuction" (click)="cancelBid()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h3>💰 Place Bid</h3>
+        <button class="close-btn" (click)="cancelBid()">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="auction-info">
+          <h4>{{ selectedAuction.title }}</h4>
+          <p>Current Bid: <strong>${{ selectedAuction.currentBid }}</strong></p>
+        </div>
+        
+        <div class="form-group">
+          <label for="bidAmount">Your Bid Amount</label>
+          <input 
+            type="number" 
+            id="bidAmount"
+            class="form-control" 
+            [(ngModel)]="currentBidAmount"
+            [min]="selectedAuction.currentBid + 1"
+            step="1">
+          <small class="form-text">Minimum bid: ${{ selectedAuction.currentBid + 1 }}</small>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" (click)="cancelBid()">Cancel</button>
+        <button class="btn btn-primary" (click)="submitBid()">Place Bid</button>
+      </div>
+    </div>
+  </div>
+</div>

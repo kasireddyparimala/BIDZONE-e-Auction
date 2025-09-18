@@ -1,0 +1,340 @@
+<!-- Navigation Bar -->
+<nav class="admin-nav">
+  <div class="nav-brand">
+    <h3>Admin Dashboard</h3>
+  </div>
+  <div class="nav-links">
+    <a href="/admin/auction" class="nav-link">Auctions</a>
+    <a href="/admin/user" class="nav-link">Users</a>
+    <a href="/admin/category" class="nav-link">Categories</a>
+    <a href="/admin/product" class="nav-link">Products</a>
+    <a href="/admin/bid" class="nav-link">Bids</a>
+    <a href="/admin/payment" class="nav-link">Payments</a>
+    <a href="/admin/review" class="nav-link">Reviews</a>
+    <a href="/admin/shipping" class="nav-link">Shipping</a>
+    <a href="/admin/notification" class="nav-link">Notifications</a>
+    <a href="/admin/user-profile" class="nav-link">Profiles</a>
+    <a href="/admin/watchlist" class="nav-link active">Watchlist</a>
+    <a href="/login" class="nav-link logout">Logout</a>
+  </div>
+</nav>
+
+<div class="watchlist-management">
+  <div class="container responsive-padding">
+    <div class="page-header">
+      <h1>❤️ Watchlist Management</h1>
+      <p>Manage user watchlists and favorite auctions</p>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon">📋</div>
+        <div class="stat-content">
+          <h3>Total Watchlists</h3>
+          <span class="stat-number">{{ getTotalWatchlistsCount() }}</span>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">👀</div>
+        <div class="stat-content">
+          <h3>Active Watchers</h3>
+          <span class="stat-number">{{ getActiveWatchersCount() }}</span>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">🔔</div>
+        <div class="stat-content">
+          <h3>With Notifications</h3>
+          <span class="stat-number">{{ getNotificationEnabledCount() }}</span>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">💰</div>
+        <div class="stat-content">
+          <h3>Most Watched</h3>
+          <span class="stat-number">{{ getMostWatchedAuctionId() }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="filters-section">
+      <div class="filters">
+        <div class="filter-group">
+          <label for="userFilter">User:</label>
+          <select id="userFilter" [(ngModel)]="userFilter" (ngModelChange)="applyFilters()" class="form-control">
+            <option value="">All Users</option>
+            <option *ngFor="let userId of getUniqueUserIds()" [value]="userId">
+              User {{ userId }}
+            </option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label for="auctionFilter">Auction:</label>
+          <select id="auctionFilter" [(ngModel)]="auctionFilter" (ngModelChange)="applyFilters()" class="form-control">
+            <option value="">All Auctions</option>
+            <option *ngFor="let auctionId of getUniqueAuctionIds()" [value]="auctionId">
+              Auction {{ auctionId }}
+            </option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label for="notificationFilter">Notifications:</label>
+          <select id="notificationFilter" [(ngModel)]="notificationFilter" (ngModelChange)="applyFilters()" class="form-control">
+            <option value="">All</option>
+            <option value="enabled">Enabled</option>
+            <option value="disabled">Disabled</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label for="searchFilter">Search:</label>
+          <input 
+            type="text" 
+            id="searchFilter" 
+            [(ngModel)]="searchFilter" 
+            (ngModelChange)="applyFilters()" 
+            placeholder="Search notes..."
+            class="form-control">
+        </div>
+      </div>
+    </div>
+
+    <!-- Create New Watchlist -->
+    <div class="card">
+      <div class="card-header">
+        <h3>➕ Add to Watchlist</h3>
+      </div>
+      <div class="card-body">
+        <form (ngSubmit)="createWatchlist()" #watchlistForm="ngForm">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="userId">User ID</label>
+              <input 
+                type="number" 
+                id="userId" 
+                [(ngModel)]="newWatchlist.userId" 
+                name="userId" 
+                required
+                class="form-control"
+                placeholder="Enter user ID">
+            </div>
+            <div class="form-group">
+              <label for="auctionId">Auction ID</label>
+              <input 
+                type="number" 
+                id="auctionId" 
+                [(ngModel)]="newWatchlist.auctionId" 
+                name="auctionId" 
+                required
+                class="form-control"
+                placeholder="Enter auction ID">
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="customNote">Custom Note</label>
+              <textarea 
+                id="customNote" 
+                [(ngModel)]="newWatchlist.customNote" 
+                name="customNote" 
+                class="form-control"
+                rows="3"
+                placeholder="Optional note about this watchlist item..."></textarea>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <div class="checkbox-group">
+                <div class="checkbox-item">
+                  <input 
+                    type="checkbox" 
+                    id="notifyOnBid" 
+                    [(ngModel)]="newWatchlist.notifyOnBid" 
+                    name="notifyOnBid" 
+                    class="form-checkbox">
+                  <label for="notifyOnBid">🔔 Notify on new bids</label>
+                </div>
+                <div class="checkbox-item">
+                  <input 
+                    type="checkbox" 
+                    id="notifyBeforeEnd" 
+                    [(ngModel)]="newWatchlist.notifyBeforeEnd" 
+                    name="notifyBeforeEnd" 
+                    class="form-checkbox">
+                  <label for="notifyBeforeEnd">⏰ Notify before auction ends</label>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" [disabled]="!watchlistForm.form.valid" class="btn btn-primary">
+              ❤️ Add to Watchlist
+            </button>
+            <button type="button" (click)="resetForm()" class="btn btn-secondary">
+              🔄 Reset
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Watchlist Items -->
+    <div class="card">
+      <div class="card-header">
+        <h3>📋 All Watchlist Items ({{ filteredWatchlists.length }})</h3>
+      </div>
+      <div class="card-body">
+        <div class="watchlist-grid">
+          <div *ngFor="let watchlist of filteredWatchlists" class="watchlist-card">
+            <div class="watchlist-header">
+              <div class="watchlist-title">
+                <h4>👤 User {{ watchlist.userId }}</h4>
+                <span class="auction-id">📊 Auction {{ watchlist.auctionId }}</span>
+              </div>
+              <div class="watchlist-actions">
+                <button (click)="editWatchlist(watchlist)" class="btn btn-sm btn-warning" title="Edit">
+                  ✏️
+                </button>
+                <button (click)="deleteWatchlist(watchlist.id!)" class="btn btn-sm btn-danger" title="Delete">
+                  🗑️
+                </button>
+              </div>
+            </div>
+
+            <div class="watchlist-content">
+              <div *ngIf="watchlist.customNote" class="note-section">
+                <h5>📝 Note:</h5>
+                <p>{{ watchlist.customNote }}</p>
+              </div>
+
+              <div class="notification-settings">
+                <h5>🔔 Notifications:</h5>
+                <div class="notification-badges">
+                  <span 
+                    class="notification-badge" 
+                    [class.enabled]="watchlist.notifyOnBid"
+                    [class.disabled]="!watchlist.notifyOnBid">
+                    💰 New Bids: {{ watchlist.notifyOnBid ? 'ON' : 'OFF' }}
+                  </span>
+                  <span 
+                    class="notification-badge" 
+                    [class.enabled]="watchlist.notifyBeforeEnd"
+                    [class.disabled]="!watchlist.notifyBeforeEnd">
+                    ⏰ Before End: {{ watchlist.notifyBeforeEnd ? 'ON' : 'OFF' }}
+                  </span>
+                </div>
+              </div>
+
+              <div class="watchlist-meta">
+                <span class="meta-item">
+                  📅 Added: {{ watchlist.addedAt | date:'short' }}
+                </span>
+              </div>
+            </div>
+
+            <div class="watchlist-footer">
+              <button 
+                (click)="toggleNotifyOnBid(watchlist)" 
+                class="btn btn-sm btn-info">
+                {{ watchlist.notifyOnBid ? '🔕 Disable' : '🔔 Enable' }} Bid Notifications
+              </button>
+              <button 
+                (click)="toggleNotifyBeforeEnd(watchlist)" 
+                class="btn btn-sm btn-info">
+                {{ watchlist.notifyBeforeEnd ? '🔕 Disable' : '⏰ Enable' }} End Notifications
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div *ngIf="filteredWatchlists.length === 0" class="no-data">
+          <div class="no-data-icon">❤️</div>
+          <h3>No watchlist items found</h3>
+          <p>No watchlist items match your current filters.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Watchlist Modal -->
+<div *ngIf="selectedWatchlist" class="modal-overlay" (click)="cancelEdit()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3>✏️ Edit Watchlist Item</h3>
+      <button (click)="cancelEdit()" class="modal-close">✕</button>
+    </div>
+    <div class="modal-body">
+      <form (ngSubmit)="updateWatchlist()" #editForm="ngForm">
+        <div class="form-group">
+          <label for="editUserId">User ID</label>
+          <input 
+            type="number" 
+            id="editUserId" 
+            [(ngModel)]="selectedWatchlist.userId" 
+            name="editUserId" 
+            required
+            class="form-control">
+        </div>
+
+        <div class="form-group">
+          <label for="editAuctionId">Auction ID</label>
+          <input 
+            type="number" 
+            id="editAuctionId" 
+            [(ngModel)]="selectedWatchlist.auctionId" 
+            name="editAuctionId" 
+            required
+            class="form-control">
+        </div>
+
+        <div class="form-group">
+          <label for="editCustomNote">Custom Note</label>
+          <textarea 
+            id="editCustomNote" 
+            [(ngModel)]="selectedWatchlist.customNote" 
+            name="editCustomNote" 
+            class="form-control"
+            rows="3"
+            placeholder="Optional note about this watchlist item..."></textarea>
+        </div>
+
+        <div class="form-group">
+          <div class="checkbox-group">
+            <div class="checkbox-item">
+              <input 
+                type="checkbox" 
+                id="editNotifyOnBid" 
+                [(ngModel)]="selectedWatchlist.notifyOnBid" 
+                name="editNotifyOnBid" 
+                class="form-checkbox">
+              <label for="editNotifyOnBid">🔔 Notify on new bids</label>
+            </div>
+            <div class="checkbox-item">
+              <input 
+                type="checkbox" 
+                id="editNotifyBeforeEnd" 
+                [(ngModel)]="selectedWatchlist.notifyBeforeEnd" 
+                name="editNotifyBeforeEnd" 
+                class="form-checkbox">
+              <label for="editNotifyBeforeEnd">⏰ Notify before auction ends</label>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" [disabled]="!editForm.form.valid" class="btn btn-success">
+            💾 Update Watchlist
+          </button>
+          <button type="button" (click)="cancelEdit()" class="btn btn-secondary">
+            ❌ Cancel
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

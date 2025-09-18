@@ -1,0 +1,426 @@
+/* Global Responsive Styles */
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  min-height: 100vh;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+  overflow-x: hidden;
+}
+
+/* Responsive Container */
+.container {
+  width: 100%;
+  max-width: 100%;
+  margin: 0 auto;
+  padding: 0 1rem;
+}
+
+/* Responsive Grid System */
+.responsive-grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+}
+
+/* Responsive Flex */
+.responsive-flex {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+/* Mobile-First Breakpoints */
+@media (max-width: 576px) {
+  .container {
+    padding: 0 0.5rem;
+  }
+  
+  .responsive-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .responsive-flex {
+    flex-direction: column;
+  }
+}
+
+@media (min-width: 577px) and (max-width: 768px) {
+  .responsive-grid {
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  }
+}
+
+@media (min-width: 769px) and (max-width: 992px) {
+  .responsive-grid {
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  }
+}
+
+@media (min-width: 993px) {
+  .responsive-grid {
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  }
+}
+
+/* Responsive Typography */
+h1 { font-size: clamp(1.5rem, 4vw, 2.5rem); }
+h2 { font-size: clamp(1.25rem, 3vw, 2rem); }
+h3 { font-size: clamp(1.1rem, 2.5vw, 1.5rem); }
+h4 { font-size: clamp(1rem, 2vw, 1.25rem); }
+
+/* Responsive Spacing */
+.responsive-padding {
+  padding: clamp(1rem, 3vw, 2rem);
+}
+
+.responsive-margin {
+  margin: clamp(0.5rem, 2vw, 1.5rem);
+}
+
+/* Responsive Tables */
+@media (max-width: 768px) {
+  .table-responsive {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  
+  .table {
+    min-width: 600px;
+  }
+}
+
+/* Responsive Forms */
+@media (max-width: 576px) {
+  .form-row {
+    grid-template-columns: 1fr !important;
+  }
+  
+  .form-group {
+    margin-bottom: 1rem;
+  }
+}
+
+/* Responsive Cards */
+@media (max-width: 768px) {
+  .card {
+    margin-bottom: 1rem;
+  }
+  
+  .card-body {
+    padding: 1rem;
+  }
+}
+
+/* Responsive Navigation */
+@media (max-width: 768px) {
+  .nav-links {
+    flex-direction: column;
+    width: 100%;
+    gap: 0.5rem;
+  }
+  
+  .nav-link {
+    text-align: center;
+    padding: 0.75rem 1rem;
+  }
+}
+
+/* Responsive Stats Grid */
+@media (max-width: 576px) {
+  .stats-grid {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+  
+  .stat-card {
+    padding: 1rem;
+  }
+  
+  .stat-icon {
+    font-size: 2rem;
+    width: 50px;
+    height: 50px;
+  }
+  
+  .stat-number {
+    font-size: 1.5rem;
+  }
+}
+
+/* Responsive Buttons */
+@media (max-width: 576px) {
+  .btn {
+    width: 100%;
+    margin-bottom: 0.5rem;
+  }
+  
+  .form-actions {
+    flex-direction: column;
+  }
+  
+  .action-buttons {
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+}
+
+/* Responsive Modals */
+@media (max-width: 768px) {
+  .modal-content {
+    width: 95%;
+    margin: 1rem;
+    max-height: 90vh;
+  }
+  
+  .modal-body {
+    padding: 1rem;
+  }
+}
+
+/* Responsive Watchlist Grid */
+@media (max-width: 576px) {
+  .watchlist-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .watchlist-card {
+    margin-bottom: 1rem;
+  }
+}
+
+/* Responsive Filters */
+@media (max-width: 768px) {
+  .filters {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+  
+  .filter-group {
+    width: 100%;
+  }
+}
+
+/* Responsive Address Sections */
+@media (max-width: 576px) {
+  .address-section {
+    padding: 1rem;
+  }
+  
+  .address-section .form-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Responsive Timeline */
+@media (max-width: 576px) {
+  .timeline {
+    padding-left: 1rem;
+  }
+  
+  .timeline-item {
+    margin-bottom: 1rem;
+  }
+}
+
+/* Responsive Notification Badges */
+@media (max-width: 576px) {
+  .notification-badges {
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  
+  .notification-badge {
+    text-align: center;
+  }
+}
+
+/* Responsive Watchlist Footer */
+@media (max-width: 576px) {
+  .watchlist-footer {
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  
+  .watchlist-footer .btn {
+    width: 100%;
+  }
+}
+
+/* Responsive Page Header */
+@media (max-width: 576px) {
+  .page-header {
+    padding: 1rem 0;
+  }
+  
+  .page-header h1 {
+    margin-bottom: 0.5rem;
+  }
+  
+  .page-header p {
+    font-size: 0.9rem;
+  }
+}
+
+/* Responsive Admin Nav */
+@media (max-width: 768px) {
+  .admin-nav {
+    padding: 0.5rem 0;
+  }
+  
+  .nav-container {
+    flex-direction: column;
+    gap: 1rem;
+    padding: 0 0.5rem;
+  }
+  
+  .nav-brand h2 {
+    font-size: 1.25rem;
+    text-align: center;
+  }
+}
+
+/* Responsive Table Actions */
+@media (max-width: 576px) {
+  .table td:last-child {
+    min-width: 120px;
+  }
+  
+  .action-buttons .btn {
+    padding: 0.25rem 0.5rem;
+    font-size: 0.75rem;
+  }
+}
+
+/* Responsive Form Controls */
+@media (max-width: 576px) {
+  .form-control {
+    font-size: 16px; /* Prevents zoom on iOS */
+  }
+  
+  textarea.form-control {
+    min-height: 100px;
+  }
+}
+
+/* Responsive Checkbox Groups */
+@media (max-width: 576px) {
+  .checkbox-group {
+    gap: 0.75rem;
+  }
+  
+  .checkbox-item {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+}
+
+/* Responsive No Data States */
+@media (max-width: 576px) {
+  .no-data {
+    padding: 2rem 1rem;
+  }
+  
+  .no-data-icon {
+    font-size: 3rem;
+  }
+  
+  .no-data h3 {
+    font-size: 1.25rem;
+  }
+}
+
+/* Responsive Shipping Management */
+@media (max-width: 576px) {
+  .shipping-management {
+    padding: 0 0.5rem 1rem;
+  }
+}
+
+/* Responsive Watchlist Management */
+@media (max-width: 576px) {
+  .watchlist-management {
+    padding: 0 0.5rem 1rem;
+  }
+}
+
+/* Responsive User Management */
+@media (max-width: 576px) {
+  .user-management {
+    padding: 0 0.5rem 1rem;
+  }
+}
+
+/* Responsive Auction Management */
+@media (max-width: 576px) {
+  .auction-management {
+    padding: 0 0.5rem 1rem;
+  }
+}
+
+/* Responsive Category Management */
+@media (max-width: 576px) {
+  .category-management {
+    padding: 0 0.5rem 1rem;
+  }
+}
+
+/* Responsive Product Management */
+@media (max-width: 576px) {
+  .product-management {
+    padding: 0 0.5rem 1rem;
+  }
+}
+
+/* Responsive Bid Management */
+@media (max-width: 576px) {
+  .bid-management {
+    padding: 0 0.5rem 1rem;
+  }
+}
+
+/* Responsive Payment Management */
+@media (max-width: 576px) {
+  .payment-management {
+    padding: 0 0.5rem 1rem;
+  }
+}
+
+/* Responsive Review Management */
+@media (max-width: 576px) {
+  .review-management {
+    padding: 0 0.5rem 1rem;
+  }
+}
+
+/* Responsive Notification Management */
+@media (max-width: 576px) {
+  .notification-management {
+    padding: 0 0.5rem 1rem;
+  }
+}
+
+/* Responsive User Profile Management */
+@media (max-width: 576px) {
+  .user-profile-management {
+    padding: 0 0.5rem 1rem;
+  }
+}
+
+/* Responsive Login/Signup */
+@media (max-width: 576px) {
+  .login-container,
+  .signup-container {
+    padding: 1rem;
+  }
+  
+  .login-form,
+  .signup-form {
+    padding: 1.5rem 1rem;
+  }
+}

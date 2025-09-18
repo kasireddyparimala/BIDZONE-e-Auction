@@ -1,0 +1,187 @@
+<div class="bid-admin">
+  <!-- Navigation Bar -->
+  <nav class="admin-nav">
+    <div class="nav-brand">
+      <h3>Admin Dashboard</h3>
+    </div>
+    <div class="nav-links">
+      <a href="/admin/auction" class="nav-link">Auctions</a>
+      <a href="/admin/user" class="nav-link">Users</a>
+      <a href="/admin/category" class="nav-link">Categories</a>
+      <a href="/admin/product" class="nav-link">Products</a>
+      <a href="/admin/bid" class="nav-link active">Bids</a>
+      <a href="/admin/payment" class="nav-link">Payments</a>
+      <a href="/admin/review" class="nav-link">Reviews</a>
+      <a href="/admin/shipping" class="nav-link">Shipping</a>
+      <a href="/admin/notification" class="nav-link">Notifications</a>
+      <a href="/admin/user-profile" class="nav-link">Profiles</a>
+      <a href="/admin/watchlist" class="nav-link">Watchlist</a>
+      <a href="/login" class="nav-link logout">Logout</a>
+    </div>
+  </nav>
+
+  <div class="content">
+    <!-- Header with Stats -->
+    <div class="header">
+      <div class="header-info">
+        <h2>Bid Management</h2>
+        <div class="stats">
+          <span class="stat">
+            <span class="stat-number">{{ getWinningBidsCount() }}</span>
+            <span class="stat-label">Winning</span>
+          </span>
+          <span class="stat">
+            <span class="stat-number">{{ getTotalBidsCount() }}</span>
+            <span class="stat-label">Total Bids</span>
+          </span>
+        </div>
+      </div>
+      <button class="btn btn-primary" (click)="showCreateForm = !showCreateForm">
+        {{ showCreateForm ? 'Cancel' : 'Place New Bid' }}
+      </button>
+    </div>
+
+    <!-- Loading Spinner -->
+    <div *ngIf="isLoading" class="loading">
+      <p>Loading bids...</p>
+    </div>
+
+    <!-- Create Bid Form -->
+    <div *ngIf="showCreateForm" class="create-form">
+      <h3>Place New Bid</h3>
+      <form (ngSubmit)="createBid()" #bidForm="ngForm">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="auctionId">Auction *</label>
+            <select 
+              id="auctionId" 
+              [(ngModel)]="newBid.auctionId" 
+              name="auctionId" 
+              required 
+              class="form-control">
+              <option value="1">iPhone 13 Pro</option>
+              <option value="2">MacBook Air M2</option>
+              <option value="3">Samsung Galaxy S23</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="bidderId">Bidder *</label>
+            <select 
+              id="bidderId" 
+              [(ngModel)]="newBid.bidderId" 
+              name="bidderId" 
+              required 
+              class="form-control">
+              <option value="1">John Doe</option>
+              <option value="2">Jane Smith</option>
+              <option value="3">Mike Johnson</option>
+              <option value="4">Sarah Wilson</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="bidAmount">Bid Amount ($) *</label>
+          <input 
+            type="number" 
+            id="bidAmount" 
+            [(ngModel)]="newBid.bidAmount" 
+            name="bidAmount" 
+            required 
+            min="1"
+            step="0.01"
+            class="form-control"
+            placeholder="Enter bid amount">
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" [disabled]="!bidForm.form.valid" class="btn btn-success">
+            Place Bid
+          </button>
+          <button type="button" (click)="resetForm()" class="btn btn-secondary">
+            Reset
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Bid Details Modal -->
+    <div *ngIf="selectedBid" class="bid-details">
+      <h3>Bid Details</h3>
+      <div class="details-content">
+        <div class="detail-row">
+          <span class="label">Bid ID:</span>
+          <span class="value">#{{ selectedBid.id }}</span>
+        </div>
+        <div class="detail-row">
+          <span class="label">Auction:</span>
+          <span class="value">{{ getAuctionTitle(selectedBid.auctionId) }}</span>
+        </div>
+        <div class="detail-row">
+          <span class="label">Bidder:</span>
+          <span class="value">{{ getBidderName(selectedBid.bidderId) }}</span>
+        </div>
+        <div class="detail-row">
+          <span class="label">Amount:</span>
+          <span class="value">${{ selectedBid.amount }}</span>
+        </div>
+        <div class="detail-row">
+          <span class="label">Bid Time:</span>
+          <span class="value">{{ selectedBid.bidTime | date:'medium' }}</span>
+        </div>
+        <div class="detail-row">
+          <span class="label">Status:</span>
+          <span class="value" [class]="selectedBid.isWinning ? 'winning' : 'not-winning'">
+            {{ selectedBid.isWinning ? 'Winning' : 'Not Winning' }}
+          </span>
+        </div>
+      </div>
+      <div class="details-actions">
+        <button class="btn btn-secondary" (click)="closeDetails()">Close</button>
+      </div>
+    </div>
+
+    <!-- Bids List -->
+    <div class="bids-list" *ngIf="!isLoading">
+      <h3>All Bids ({{ bids.length }})</h3>
+      
+      <div *ngIf="bids.length === 0" class="no-data">
+        <p>No bids found. Place the first bid!</p>
+      </div>
+
+      <div class="bid-table" *ngIf="bids.length > 0">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Bid ID</th>
+              <th>Auction</th>
+              <th>Bidder</th>
+              <th>Amount</th>
+              <th>Bid Time</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let bid of bids" [class]="bid.isWinning ? 'winning-row' : ''">
+              <td>#{{ bid.id }}</td>
+              <td>{{ getAuctionTitle(bid.auctionId) }}</td>
+              <td>{{ getBidderName(bid.bidderId) }}</td>
+              <td class="amount">${{ bid.amount }}</td>
+              <td>{{ bid.bidTime | date:'short' }}</td>
+              <td>
+                <span class="status-badge" [class]="bid.isWinning ? 'winning' : 'not-winning'">
+                  {{ bid.isWinning ? 'Winning' : 'Losing' }}
+                </span>
+              </td>
+              <td class="actions">
+                <button class="btn btn-info" (click)="viewBid(bid)">View</button>
+                <button class="btn btn-delete" (click)="deleteBid(bid.id!)">Delete</button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>

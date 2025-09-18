@@ -1,0 +1,14 @@
+# Auto detect text files and perform LF normalization
+* text=auto
+
+# Java source files
+*.java text eol=lf
+
+# Properties files
+*.properties text eol=lf
+
+# XML files
+*.xml text eol=lf
+
+# Maven wrapper
+.mvn/wrapper/maven-wrapper.jar binary

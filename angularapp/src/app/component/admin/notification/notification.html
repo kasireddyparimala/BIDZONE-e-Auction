@@ -1,0 +1,279 @@
+<div class="notification-admin">
+  <!-- Navigation Bar -->
+  <nav class="admin-nav">
+    <div class="nav-brand">
+      <h3>Admin Dashboard</h3>
+    </div>
+    <div class="nav-links">
+      <a href="/admin/auction" class="nav-link">Auctions</a>
+      <a href="/admin/user" class="nav-link">Users</a>
+      <a href="/admin/category" class="nav-link">Categories</a>
+      <a href="/admin/product" class="nav-link">Products</a>
+      <a href="/admin/bid" class="nav-link">Bids</a>
+      <a href="/admin/payment" class="nav-link">Payments</a>
+      <a href="/admin/review" class="nav-link">Reviews</a>
+      <a href="/admin/shipping" class="nav-link">Shipping</a>
+      <a href="/admin/notification" class="nav-link active">Notifications</a>
+      <a href="/admin/user-profile" class="nav-link">Profiles</a>
+      <a href="/admin/watchlist" class="nav-link">Watchlist</a>
+      <a href="/login" class="nav-link logout">Logout</a>
+    </div>
+  </nav>
+
+  <div class="content">
+    <!-- Header with Stats -->
+    <div class="header">
+      <div class="header-info">
+        <h2>Notification Management</h2>
+        <div class="stats">
+          <span class="stat">
+            <span class="stat-number">{{ getUnreadCount() }}</span>
+            <span class="stat-label">Unread</span>
+          </span>
+          <span class="stat">
+            <span class="stat-number">{{ getReadCount() }}</span>
+            <span class="stat-label">Read</span>
+          </span>
+          <span class="stat">
+            <span class="stat-number">{{ getGeneralNotificationsCount() }}</span>
+            <span class="stat-label">General</span>
+          </span>
+          <span class="stat">
+            <span class="stat-number">{{ notifications.length }}</span>
+            <span class="stat-label">Total</span>
+          </span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="btn btn-success" (click)="markAllAsRead()">Mark All Read</button>
+        <button class="btn btn-primary" (click)="showCreateForm = !showCreateForm">
+          {{ showCreateForm ? 'Cancel' : 'Send Notification' }}
+        </button>
+      </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="filters">
+      <div class="filter-group">
+        <label for="filterType">Type:</label>
+        <select id="filterType" [(ngModel)]="filterType" class="form-control">
+          <option value="ALL">All Types</option>
+          <option *ngFor="let type of notificationTypeOptions" [value]="type">
+            {{ type.replace('_', ' ') | titlecase }}
+          </option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label for="filterRead">Status:</label>
+        <select id="filterRead" [(ngModel)]="filterRead" class="form-control">
+          <option value="ALL">All Status</option>
+          <option [value]="false">Unread</option>
+          <option [value]="true">Read</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Loading Spinner -->
+    <div *ngIf="isLoading" class="loading">
+      <p>Loading notifications...</p>
+    </div>
+
+    <!-- Create Notification Form -->
+    <div *ngIf="showCreateForm" class="create-form">
+      <h3>Send New Notification</h3>
+      <form (ngSubmit)="createNotification()" #notificationForm="ngForm">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="userId">User *</label>
+            <select 
+              id="userId" 
+              [(ngModel)]="newNotification.userId" 
+              name="userId" 
+              required 
+              class="form-control">
+              <option value="1">John Doe</option>
+              <option value="2">Jane Smith</option>
+              <option value="3">Mike Johnson</option>
+              <option value="4">Sarah Wilson</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="type">Type *</label>
+            <select 
+              id="type" 
+              [(ngModel)]="newNotification.type" 
+              name="type" 
+              required 
+              class="form-control">
+              <option *ngFor="let type of notificationTypeOptions" [value]="type">
+                {{ type.replace('_', ' ') | titlecase }}
+              </option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="title">Title *</label>
+          <input 
+            type="text" 
+            id="title" 
+            [(ngModel)]="newNotification.title" 
+            name="title" 
+            required 
+            class="form-control"
+            placeholder="Enter notification title">
+        </div>
+
+        <div class="form-group">
+          <label for="message">Message *</label>
+          <textarea 
+            id="message" 
+            [(ngModel)]="newNotification.message" 
+            name="message" 
+            required 
+            rows="4"
+            class="form-control"
+            placeholder="Enter notification message...">
+          </textarea>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="relatedEntityId">Related Entity ID</label>
+            <input 
+              type="number" 
+              id="relatedEntityId" 
+              [(ngModel)]="newNotification.relatedEntityId" 
+              name="relatedEntityId" 
+              class="form-control"
+              placeholder="Optional: Related auction/payment ID">
+          </div>
+          <div class="form-group">
+            <label for="relatedEntityType">Related Entity Type</label>
+            <select 
+              id="relatedEntityType" 
+              [(ngModel)]="newNotification.relatedEntityType" 
+              name="relatedEntityType" 
+              class="form-control">
+              <option value="">None</option>
+              <option value="auction">Auction</option>
+              <option value="payment">Payment</option>
+              <option value="bid">Bid</option>
+              <option value="user">User</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" [disabled]="!notificationForm.form.valid" class="btn btn-success">
+            Send Notification
+          </button>
+          <button type="button" (click)="resetForm()" class="btn btn-secondary">
+            Reset
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Edit Notification Form -->
+    <div *ngIf="selectedNotification" class="edit-form">
+        <h3>Edit Notification #{{ selectedNotification.id }}</h3>
+      <form (ngSubmit)="updateNotification()" #editForm="ngForm">
+        <div class="form-group">
+          <label for="editTitle">Title *</label>
+          <input 
+            type="text" 
+            id="editTitle" 
+            [(ngModel)]="selectedNotification.title" 
+            name="editTitle" 
+            required 
+            class="form-control">
+        </div>
+
+        <div class="form-group">
+          <label for="editMessage">Message *</label>
+          <textarea 
+            id="editMessage" 
+            [(ngModel)]="selectedNotification.message" 
+            name="editMessage" 
+            required 
+            rows="4"
+            class="form-control">
+          </textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="editType">Type *</label>
+          <select 
+            id="editType" 
+            [(ngModel)]="selectedNotification.type" 
+            name="editType" 
+            required 
+            class="form-control">
+            <option *ngFor="let type of notificationTypeOptions" [value]="type">
+              {{ type.replace('_', ' ') | titlecase }}
+            </option>
+          </select>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-success">Update Notification</button>
+          <button type="button" (click)="cancelEdit()" class="btn btn-secondary">Cancel</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Notifications List -->
+    <div class="notifications-list" *ngIf="!isLoading">
+      <h3>All Notifications ({{ filteredNotifications.length }})</h3>
+      
+      <div *ngIf="filteredNotifications.length === 0" class="no-data">
+        <p>No notifications found matching the current filters.</p>
+      </div>
+
+      <div class="notification-cards" *ngIf="filteredNotifications.length > 0">
+        <div *ngFor="let notification of filteredNotifications" 
+             class="notification-card" 
+             [class]="getStatusColor(notification.isRead!)">
+          <div class="notification-header">
+            <div class="notification-info">
+              <h4>{{ notification.title }}</h4>
+              <span class="notification-type" [class]="getTypeColor(notification.type)">
+                {{ notification.type.replace('_', ' ') }}
+              </span>
+            </div>
+            <div class="notification-meta">
+              <span class="status-badge" [class]="getStatusColor(notification.isRead!)">
+                {{ notification.isRead ? 'Read' : 'Unread' }}
+              </span>
+              <span class="date">{{ notification.createdAt | date:'short' }}</span>
+            </div>
+          </div>
+          
+          <div class="notification-body">
+            <div class="user-info">
+              <p><strong>To:</strong> {{ getUserName(notification.userId) }}</p>
+            </div>
+            <div class="message">
+              <p>{{ notification.message }}</p>
+            </div>
+            <div *ngIf="notification.relatedEntityType" class="related-info">
+              <p><strong>Related:</strong> {{ notification.relatedEntityType | titlecase }} #{{ notification.relatedEntityId }}</p>
+            </div>
+          </div>
+          
+          <div class="notification-actions">
+            <button *ngIf="!notification.isRead" class="btn btn-info" (click)="markAsRead(notification)">
+              Mark Read
+            </button>
+            <button *ngIf="notification.isRead" class="btn btn-warning" (click)="markAsUnread(notification)">
+              Mark Unread
+            </button>
+            <button class="btn btn-primary" (click)="editNotification(notification)">Edit</button>
+            <button class="btn btn-delete" (click)="deleteNotification(notification.id!)">Delete</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

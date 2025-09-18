@@ -1,0 +1,295 @@
+<!-- Navigation Bar -->
+<nav class="admin-nav">
+  <div class="nav-brand">
+    <h3>Admin Dashboard</h3>
+  </div>
+  <div class="nav-links">
+    <a href="/admin/auction" class="nav-link">Auctions</a>
+    <a href="/admin/user" class="nav-link">Users</a>
+    <a href="/admin/category" class="nav-link">Categories</a>
+    <a href="/admin/product" class="nav-link">Products</a>
+    <a href="/admin/bid" class="nav-link">Bids</a>
+    <a href="/admin/payment" class="nav-link">Payments</a>
+    <a href="/admin/review" class="nav-link">Reviews</a>
+    <a href="/admin/shipping" class="nav-link active">Shipping</a>
+    <a href="/admin/notification" class="nav-link">Notifications</a>
+    <a href="/admin/user-profile" class="nav-link">Profiles</a>
+    <a href="/admin/watchlist" class="nav-link">Watchlist</a>
+    <a href="/login" class="nav-link logout">Logout</a>
+  </div>
+</nav>
+
+<div class="shipping-management">
+  <div class="container responsive-padding">
+    <div class="page-header">
+      <h1>🚚 Shipping Management</h1>
+      <p>Manage shipping orders, tracking, and delivery status</p>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon">📦</div>
+        <div class="stat-content">
+          <h3>Total Shipments</h3>
+          <span class="stat-number">{{ getTotalShipmentsCount() }}</span>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">⏳</div>
+        <div class="stat-content">
+          <h3>Pending</h3>
+          <span class="stat-number">{{ getPendingShipmentsCount() }}</span>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">🚛</div>
+        <div class="stat-content">
+          <h3>In Transit</h3>
+          <span class="stat-number">{{ getInTransitShipmentsCount() }}</span>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">✅</div>
+        <div class="stat-content">
+          <h3>Delivered</h3>
+          <span class="stat-number">{{ getDeliveredShipmentsCount() }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Create New Shipping -->
+    <div class="card">
+      <div class="card-header">
+        <h3>📦 Create New Shipping</h3>
+      </div>
+      <div class="card-body">
+        <form (ngSubmit)="createShipping()" #shippingForm="ngForm">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="paymentId">Payment ID</label>
+              <input 
+                type="number" 
+                id="paymentId" 
+                [(ngModel)]="newShipping.paymentId" 
+                name="paymentId" 
+                required
+                class="form-control"
+                placeholder="Enter payment ID">
+            </div>
+            <div class="form-group">
+              <label for="shippingMethod">Shipping Method</label>
+              <select 
+                id="shippingMethod" 
+                [(ngModel)]="newShipping.shippingMethod" 
+                name="shippingMethod" 
+                required
+                class="form-control">
+                <option value="">Select Method</option>
+                <option value="STANDARD">Standard (5-7 days)</option>
+                <option value="EXPRESS">Express (2-3 days)</option>
+                <option value="OVERNIGHT">Overnight (Next day)</option>
+                <option value="PICKUP">Pickup</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="shippingCost">Shipping Cost ($)</label>
+              <input 
+                type="number" 
+                id="shippingCost" 
+                [(ngModel)]="newShipping.shippingCost" 
+                name="shippingCost" 
+                step="0.01"
+                min="0"
+                required
+                class="form-control"
+                placeholder="0.00">
+            </div>
+          </div>
+
+          <!-- Sender Address -->
+          <div class="address-section">
+            <h4>📍 Sender Address</h4>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="senderStreet">Street</label>
+                <input 
+                  type="text" 
+                  id="senderStreet" 
+                  [(ngModel)]="newShipping.senderAddress.street" 
+                  name="senderStreet" 
+                  required
+                  class="form-control">
+              </div>
+              <div class="form-group">
+                <label for="senderCity">City</label>
+                <input 
+                  type="text" 
+                  id="senderCity" 
+                  [(ngModel)]="newShipping.senderAddress.city" 
+                  name="senderCity" 
+                  required
+                  class="form-control">
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="senderState">State</label>
+                <input 
+                  type="text" 
+                  id="senderState" 
+                  [(ngModel)]="newShipping.senderAddress.state" 
+                  name="senderState" 
+                  required
+                  class="form-control">
+              </div>
+              <div class="form-group">
+                <label for="senderZipCode">ZIP Code</label>
+                <input 
+                  type="text" 
+                  id="senderZipCode" 
+                  [(ngModel)]="newShipping.senderAddress.zipCode" 
+                  name="senderZipCode" 
+                  required
+                  class="form-control">
+              </div>
+              <div class="form-group">
+                <label for="senderCountry">Country</label>
+                <input 
+                  type="text" 
+                  id="senderCountry" 
+                  [(ngModel)]="newShipping.senderAddress.country" 
+                  name="senderCountry" 
+                  required
+                  class="form-control">
+              </div>
+            </div>
+          </div>
+
+          <!-- Receiver Address -->
+          <div class="address-section">
+            <h4>📍 Receiver Address</h4>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="receiverStreet">Street</label>
+                <input 
+                  type="text" 
+                  id="receiverStreet" 
+                  [(ngModel)]="newShipping.receiverAddress.street" 
+                  name="receiverStreet" 
+                  required
+                  class="form-control">
+              </div>
+              <div class="form-group">
+                <label for="receiverCity">City</label>
+                <input 
+                  type="text" 
+                  id="receiverCity" 
+                  [(ngModel)]="newShipping.receiverAddress.city" 
+                  name="receiverCity" 
+                  required
+                  class="form-control">
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="receiverState">State</label>
+                <input 
+                  type="text" 
+                  id="receiverState" 
+                  [(ngModel)]="newShipping.receiverAddress.state" 
+                  name="receiverState" 
+                  required
+                  class="form-control">
+              </div>
+              <div class="form-group">
+                <label for="receiverZipCode">ZIP Code</label>
+                <input 
+                  type="text" 
+                  id="receiverZipCode" 
+                  [(ngModel)]="newShipping.receiverAddress.zipCode" 
+                  name="receiverZipCode" 
+                  required
+                  class="form-control">
+              </div>
+              <div class="form-group">
+                <label for="receiverCountry">Country</label>
+                <input 
+                  type="text" 
+                  id="receiverCountry" 
+                  [(ngModel)]="newShipping.receiverAddress.country" 
+                  name="receiverCountry" 
+                  required
+                  class="form-control">
+              </div>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" [disabled]="!shippingForm.form.valid" class="btn btn-primary">
+              📦 Create Shipping
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Shipping List -->
+    <div class="card">
+      <div class="card-header">
+        <h3>📋 All Shipments ({{ shipments.length }})</h3>
+      </div>
+      <div class="card-body">
+        <div class="table-responsive">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Tracking #</th>
+                <th>Payment ID</th>
+                <th>Method</th>
+                <th>Cost</th>
+                <th>Status</th>
+                <th>From</th>
+                <th>To</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let shipping of shipments">
+                <td>{{ shipping.shippingId }}</td>
+                <td><strong>{{ shipping.trackingNumber }}</strong></td>
+                <td>{{ shipping.paymentId }}</td>
+                <td>
+                  <span class="method-badge" [class]="'method-' + shipping.shippingMethod.toLowerCase()">
+                    {{ getMethodDisplay(shipping.shippingMethod) }}
+                  </span>
+                </td>
+                <td>${{ shipping.shippingCost.toFixed(2) }}</td>
+                <td>
+                  <span class="status-badge" [class]="'status-' + shipping.shippingStatus.toLowerCase()">
+                    {{ getStatusDisplay(shipping.shippingStatus) }}
+                  </span>
+                </td>
+                <td>{{ shipping.senderAddress.city }}, {{ shipping.senderAddress.state }}</td>
+                <td>{{ shipping.receiverAddress.city }}, {{ shipping.receiverAddress.state }}</td>
+                <td>
+                  <div class="action-buttons">
+                    <button (click)="editShipping(shipping)" class="btn btn-sm btn-warning">✏️</button>
+                    <button (click)="deleteShipping(shipping.shippingId!)" class="btn btn-sm btn-danger">🗑️</button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div *ngIf="shipments.length === 0" class="no-data">
+          <div class="no-data-icon">📦</div>
+          <h3>No shipments found</h3>
+          <p>Create your first shipping record to get started.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

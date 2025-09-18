@@ -1,0 +1,183 @@
+<!-- User Orders Page -->
+<div class="user-orders">
+  <!-- User Navigation Bar -->
+  <nav class="user-nav">
+    <div class="nav-container">
+      <div class="nav-brand">
+        <h2>📦 My Orders</h2>
+      </div>
+      <div class="nav-links">
+        <a (click)="navigateToDashboard()" class="nav-link">🏠 Dashboard</a>
+        <a (click)="navigateToAuctions()" class="nav-link">🔍 Browse Auctions</a>
+        <a (click)="navigateToMyBids()" class="nav-link">💰 My Bids</a>
+        <a (click)="navigateToWatchlist()" class="nav-link">⭐ Watchlist</a>
+        <a (click)="navigateToProfile()" class="nav-link">👤 Profile</a>
+        <a (click)="navigateToNotifications()" class="nav-link">🔔 Notifications</a>
+        <a (click)="navigateToSettings()" class="nav-link">⚙️ Settings</a>
+        <a (click)="logout()" class="nav-link logout">🚪 Logout</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <div class="content responsive-padding">
+    <!-- Statistics Section -->
+    <div class="stats-section">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon">📦</div>
+          <div class="stat-content">
+            <h3>Total Orders</h3>
+            <p class="stat-number">{{ getTotalOrdersCount() }}</p>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">✅</div>
+          <div class="stat-content">
+            <h3>Completed</h3>
+            <p class="stat-number">{{ getCompletedOrdersCount() }}</p>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">⏳</div>
+          <div class="stat-content">
+            <h3>Pending</h3>
+            <p class="stat-number">{{ getPendingOrdersCount() }}</p>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">💵</div>
+          <div class="stat-content">
+            <h3>Total Spent</h3>
+            <p class="stat-number">${{ getTotalSpent() }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Search and Filter Section -->
+    <div class="search-filter-section">
+      <div class="card">
+        <div class="card-header">
+          <h3>🔍 Search & Filter Orders</h3>
+        </div>
+        <div class="card-body">
+          <div class="search-filters">
+            <div class="form-group">
+              <label for="search">Search Orders</label>
+              <input 
+                type="text" 
+                id="search"
+                class="form-control" 
+                placeholder="Search by order number or auction title..."
+                [(ngModel)]="searchTerm"
+                (ngModelChange)="onSearchChange()">
+            </div>
+            
+            <div class="form-row">
+              <div class="form-group">
+                <label for="status">Status</label>
+                <select 
+                  id="status"
+                  class="form-control" 
+                  [(ngModel)]="selectedStatus"
+                  (ngModelChange)="onStatusChange()">
+                  <option value="">All Status</option>
+                  <option value="PENDING">Pending</option>
+                  <option value="PROCESSING">Processing</option>
+                  <option value="SHIPPED">Shipped</option>
+                  <option value="DELIVERED">Delivered</option>
+                  <option value="COMPLETED">Completed</option>
+                  <option value="CANCELLED">Cancelled</option>
+                </select>
+              </div>
+              
+              <div class="form-group">
+                <label for="sort">Sort By</label>
+                <select 
+                  id="sort"
+                  class="form-control" 
+                  [(ngModel)]="sortBy"
+                  (ngModelChange)="onSortChange()">
+                  <option value="orderDate">Most Recent</option>
+                  <option value="totalAmount">Highest Amount</option>
+                  <option value="status">Status</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Orders List -->
+    <div class="orders-section">
+      <div class="section-header">
+        <h3>📋 Order History ({{ filteredOrders.length }})</h3>
+      </div>
+      
+      <div class="orders-list" *ngIf="filteredOrders.length > 0; else noOrders">
+        <div class="order-card" *ngFor="let order of filteredOrders" [class]="getStatusColor(order.status)">
+          <div class="order-header">
+            <div class="order-info">
+              <h4 class="order-number">{{ order.orderNumber }}</h4>
+              <p class="auction-title">{{ getAuctionTitle(order.auctionId) }}</p>
+            </div>
+            <div class="order-status">
+              <span class="status-icon">{{ getStatusIcon(order.status) }}</span>
+              <span class="status-text">{{ getStatusText(order.status) }}</span>
+            </div>
+          </div>
+          
+          <div class="order-content">
+            <div class="order-details">
+              <div class="detail-row">
+                <span class="label">Order Date:</span>
+                <span class="value">{{ order.orderDate | date:'medium' }}</span>
+              </div>
+              <div class="detail-row">
+                <span class="label">Total Amount:</span>
+                <span class="value total-amount">${{ order.totalAmount }}</span>
+              </div>
+              <div class="detail-row">
+                <span class="label">Payment Method:</span>
+                <span class="value">{{ getPaymentMethodText(order.paymentMethod) }}</span>
+              </div>
+              <div class="detail-row" *ngIf="order.trackingNumber">
+                <span class="label">Tracking Number:</span>
+                <span class="value tracking-number">{{ order.trackingNumber }}</span>
+              </div>
+              <div class="detail-row">
+                <span class="label">Estimated Delivery:</span>
+                <span class="value">{{ order.estimatedDelivery | date:'medium' }}</span>
+              </div>
+            </div>
+            
+            <div class="order-actions">
+              <button class="btn btn-info" *ngIf="order.trackingNumber" (click)="trackOrder(order)">
+                🚚 Track Order
+              </button>
+              <button class="btn btn-success" *ngIf="order.status === 'COMPLETED'" (click)="reorder(order)">
+                🔄 Reorder
+              </button>
+              <button class="btn btn-danger" *ngIf="order.status === 'PENDING' || order.status === 'PROCESSING'" (click)="cancelOrder(order)">
+                ❌ Cancel Order
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <ng-template #noOrders>
+        <div class="no-orders">
+          <div class="no-orders-icon">📦</div>
+          <h3>No orders found</h3>
+          <p>You haven't placed any orders yet, or no orders match your search criteria.</p>
+          <button class="btn btn-primary" (click)="navigateToAuctions()">
+            🔍 Browse Auctions
+          </button>
+        </div>
+      </ng-template>
+    </div>
+  </div>
+</div>

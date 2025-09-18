@@ -1,0 +1,191 @@
+<!-- User Watchlist Page -->
+<div class="user-watchlist">
+  <!-- User Navigation Bar -->
+  <nav class="user-nav">
+    <div class="nav-container">
+      <div class="nav-brand">
+        <h2>⭐ My Watchlist</h2>
+      </div>
+      <div class="nav-links">
+        <a (click)="navigateToDashboard()" class="nav-link">🏠 Dashboard</a>
+        <a (click)="navigateToAuctions()" class="nav-link">🔍 Browse Auctions</a>
+        <a (click)="navigateToMyBids()" class="nav-link">💰 My Bids</a>
+        <a (click)="navigateToProfile()" class="nav-link">👤 Profile</a>
+        <a (click)="navigateToOrders()" class="nav-link">📦 Orders</a>
+        <a (click)="navigateToNotifications()" class="nav-link">🔔 Notifications</a>
+        <a (click)="navigateToSettings()" class="nav-link">⚙️ Settings</a>
+        <a (click)="logout()" class="nav-link logout">🚪 Logout</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <div class="content responsive-padding">
+    <!-- Statistics Section -->
+    <div class="stats-section">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon">⭐</div>
+          <div class="stat-content">
+            <h3>Total Items</h3>
+            <p class="stat-number">{{ getTotalWatchlistCount() }}</p>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">🔔</div>
+          <div class="stat-content">
+            <h3>Active Notifications</h3>
+            <p class="stat-number">{{ getActiveNotificationsCount() }}</p>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">💰</div>
+          <div class="stat-content">
+            <h3>Bid Alerts</h3>
+            <p class="stat-number">{{ getBidNotificationsCount() }}</p>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">⏰</div>
+          <div class="stat-content">
+            <h3>End Alerts</h3>
+            <p class="stat-number">{{ getEndNotificationsCount() }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Search and Filter Section -->
+    <div class="search-filter-section">
+      <div class="card">
+        <div class="card-header">
+          <h3>🔍 Search & Filter Watchlist</h3>
+        </div>
+        <div class="card-body">
+          <div class="search-filters">
+            <div class="form-group">
+              <label for="search">Search Watchlist</label>
+              <input 
+                type="text" 
+                id="search"
+                class="form-control" 
+                placeholder="Search by auction title or notes..."
+                [(ngModel)]="searchTerm"
+                (ngModelChange)="onSearchChange()">
+            </div>
+            
+            <div class="form-row">
+              <div class="form-group">
+                <label for="category">Category</label>
+                <select 
+                  id="category"
+                  class="form-control" 
+                  [(ngModel)]="selectedCategory"
+                  (ngModelChange)="onCategoryChange()">
+                  <option value="">All Categories</option>
+                  <option value="Electronics">Electronics</option>
+                  <option value="Furniture">Furniture</option>
+                  <option value="Collectibles">Collectibles</option>
+                  <option value="Jewelry">Jewelry</option>
+                  <option value="Art">Art</option>
+                </select>
+              </div>
+              
+              <div class="form-group">
+                <label for="sort">Sort By</label>
+                <select 
+                  id="sort"
+                  class="form-control" 
+                  [(ngModel)]="sortBy"
+                  (ngModelChange)="onSortChange()">
+                  <option value="addedAt">Recently Added</option>
+                  <option value="title">Title A-Z</option>
+                  <option value="category">Category</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Watchlist Items -->
+    <div class="watchlist-section">
+      <div class="section-header">
+        <h3>⭐ Watched Auctions ({{ filteredItems.length }})</h3>
+      </div>
+      
+      <div class="watchlist-grid" *ngIf="filteredItems.length > 0; else noWatchlist">
+        <div class="watchlist-card" *ngFor="let item of filteredItems">
+          <div class="auction-image">
+            <img [src]="getAuctionImage(item.auctionId)" [alt]="getAuctionTitle(item.auctionId)">
+            <div class="auction-category">{{ getAuctionCategory(item.auctionId) }}</div>
+            <div class="watchlist-badge">⭐</div>
+          </div>
+          
+          <div class="auction-content">
+            <h4 class="auction-title">{{ getAuctionTitle(item.auctionId) }}</h4>
+            
+            <div class="auction-details">
+              <div class="detail-row">
+                <span class="label">Current Bid:</span>
+                <span class="value current-bid">${{ getAuctionCurrentBid(item.auctionId) }}</span>
+              </div>
+              <div class="detail-row">
+                <span class="label">Time Left:</span>
+                <span class="value time-left">{{ getAuctionTimeLeft(item.auctionId) }}</span>
+              </div>
+              <div class="detail-row">
+                <span class="label">Added:</span>
+                <span class="value">{{ getTimeAgo(item.addedAt) }}</span>
+              </div>
+            </div>
+            
+            <div class="custom-note" *ngIf="item.customNote">
+              <div class="note-label">Your Note:</div>
+              <div class="note-content">"{{ item.customNote }}"</div>
+            </div>
+            
+            <div class="notification-settings">
+              <div class="setting-item">
+                <label class="checkbox-label">
+                  <input type="checkbox" [(ngModel)]="item.notifyOnBid" (change)="toggleBidNotifications(item)">
+                  🔔 Bid Alerts
+                </label>
+              </div>
+              <div class="setting-item">
+                <label class="checkbox-label">
+                  <input type="checkbox" [(ngModel)]="item.notifyBeforeEnd" (change)="toggleEndNotifications(item)">
+                  ⏰ End Alerts
+                </label>
+              </div>
+            </div>
+            
+            <div class="auction-actions">
+              <button class="btn btn-primary" (click)="placeBid(item.auctionId)">
+                💰 Place Bid
+              </button>
+              <button class="btn btn-info" (click)="viewAuction(item.auctionId)">
+                👁️ View Auction
+              </button>
+              <button class="btn btn-danger" (click)="removeFromWatchlist(item)">
+                🗑️ Remove
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <ng-template #noWatchlist>
+        <div class="no-watchlist">
+          <div class="no-watchlist-icon">⭐</div>
+          <h3>Your watchlist is empty</h3>
+          <p>Start adding auctions to your watchlist to track them and get notifications.</p>
+          <button class="btn btn-primary" (click)="navigateToAuctions()">
+            🔍 Browse Auctions
+          </button>
+        </div>
+      </ng-template>
+    </div>
+  </div>
+</div>
